@@ -1,0 +1,407 @@
+/*
+ * demanda-detalhes.css — Estilos da página de detalhes de uma demanda
+ * Layout de duas colunas, seção de comentários e histórico
+ * Autor: Guilherme Lange Dallora
+ */
+
+/* ============================================================
+   1. BREADCRUMB — Navegação contextual
+   ============================================================ */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-4);
+}
+
+.breadcrumb a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--color-primary-600);
+  text-decoration: underline;
+}
+
+.breadcrumb .separator {
+  color: var(--color-border-strong);
+}
+
+.breadcrumb .current {
+  color: var(--color-text-secondary);
+}
+
+/* ============================================================
+   2. CABEÇALHO DA DEMANDA — ID, título, badges e ações
+   ============================================================ */
+.demand-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.demand-header-info {
+  flex: 1;
+}
+
+.demand-header-info .demand-id {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-1);
+}
+
+.demand-header-info h1 {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  margin-bottom: var(--space-3);
+}
+
+.demand-header-info .demand-badges {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.demand-header-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   3. LAYOUT PRINCIPAL — Duas colunas
+   ============================================================ */
+.demand-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* ============================================================
+   4. COLUNA PRINCIPAL — Descrição, Comentários, Histórico
+   ============================================================ */
+.demand-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Seção genérica dentro da coluna principal */
+.detail-section {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.detail-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.detail-section-header h2 {
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.detail-section-header .count {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  background: var(--color-border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.detail-section-body {
+  padding: var(--space-4);
+}
+
+/* Descrição */
+.description-text {
+  font-size: var(--text-base);
+  color: var(--color-text);
+  line-height: 1.7;
+}
+
+/* ============================================================
+   5. COMENTÁRIOS
+   ============================================================ */
+.comment {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.comment:last-child {
+  border-bottom: none;
+}
+
+.comment .avatar {
+  flex-shrink: 0;
+}
+
+.comment-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.comment-header .author {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.comment-header .date {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.comment-body {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+/* Formulário de novo comentário */
+.comment-form {
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.comment-form textarea {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  resize: vertical;
+  min-height: 72px;
+}
+
+.comment-form textarea:focus {
+  outline: none;
+  border-color: var(--color-primary-500);
+  box-shadow: 0 0 0 3px var(--color-primary-100);
+}
+
+.comment-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ============================================================
+   6. HISTÓRICO DE ALTERAÇÕES
+   ============================================================ */
+.history-item {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}
+
+.history-item .history-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-primary-50);
+  color: var(--color-primary-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-xs);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.history-item .history-content {
+  flex: 1;
+}
+
+.history-item .history-text {
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.history-item .history-text strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.history-item .history-date {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+/* ============================================================
+   7. SIDEBAR — Metadados da demanda
+   ============================================================ */
+.demand-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sidebar-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.sidebar-card-header {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.sidebar-card-body {
+  padding: var(--space-3) var(--space-4);
+}
+
+/* Linhas de metadado: label + valor */
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.meta-row:last-child {
+  border-bottom: none;
+}
+
+.meta-row .meta-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.meta-row .meta-value {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  font-weight: 500;
+  text-align: right;
+}
+
+.meta-row .meta-value.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+/* Responsável — exibição com avatar */
+.meta-assignee {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.meta-assignee .avatar {
+  width: 24px; height: 24px;
+  font-size: 10px;
+}
+
+/* Ciclo de vida visual */
+.lifecycle {
+  display: flex;
+  gap: 2px;
+  padding: var(--space-3) 0;
+}
+
+.lifecycle-step {
+  flex: 1;
+  text-align: center;
+  padding: var(--space-2) var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+}
+
+.lifecycle-step.active {
+  background: var(--color-primary-500);
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+.lifecycle-step.completed {
+  background: var(--status-concluida-bg);
+  color: var(--status-concluida);
+  font-weight: 500;
+}
+
+/* ============================================================
+   8. RESPONSIVIDADE
+   ============================================================ */
+@media (max-width: 900px) {
+  .demand-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .demand-sidebar {
+    order: -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .demand-header {
+    flex-direction: column;
+  }
+
+  .demand-header-actions {
+    width: 100%;
+  }
+
+  .demand-header-actions .btn {
+    flex: 1;
+  }
+}
