@@ -1,0 +1,289 @@
+<!--
+  demandas.html — Listagem de Demandas
+  Exibe todas as demandas em tabela com filtros por status, prioridade, tipo,
+  projeto e responsável. Busca textual por título/descrição e ordenação.
+  Autor: Guilherme Lange Dallora
+-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demandas — DemandTrack</title>
+  <meta name="description" content="Listagem e gerenciamento de demandas de desenvolvimento">
+
+  <!-- Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/demandas.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       APP SHELL — Sidebar + Área principal
+       ============================================================ -->
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="app-sidebar">
+      <div class="logo"><span class="dot"></span>DemandTrack</div>
+      <a href="dashboard.html" class="nav-item">
+        <span class="ic"></span>Dashboard
+      </a>
+      <a href="demandas.html" class="nav-item active">
+        <span class="ic"></span>Demandas
+      </a>
+      <a href="projetos.html" class="nav-item">
+        <span class="ic"></span>Projetos
+      </a>
+    </aside>
+
+    <!-- Área principal -->
+    <main class="app-main">
+
+      <!-- Topbar -->
+      <div class="app-topbar">
+        <input type="text" class="search-input" id="global-search" placeholder="Buscar por título ou descrição…">
+        <div class="user">
+          <div class="avatar">GH</div>
+          Guilherme
+        </div>
+      </div>
+
+      <!-- Conteúdo da página -->
+      <div class="app-body">
+
+        <!-- Cabeçalho: título + ação principal -->
+        <div class="page-header">
+          <div>
+            <h1>Demandas</h1>
+            <p class="subtitle">Gerencie todas as demandas de desenvolvimento dos projetos.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-nova-demanda">+ Nova demanda</button>
+        </div>
+
+        <!-- Barra de filtros -->
+        <div class="filters-bar" id="filters-bar">
+          <span class="filter-label">Filtros</span>
+
+          <!-- Filtro: Status -->
+          <select id="filter-status" aria-label="Filtrar por status">
+            <option value="">Todos os status</option>
+            <option value="aberta">Aberta</option>
+            <option value="andamento">Em andamento</option>
+            <option value="revisao">Em revisão</option>
+            <option value="concluida">Concluída</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+
+          <!-- Filtro: Prioridade -->
+          <select id="filter-prioridade" aria-label="Filtrar por prioridade">
+            <option value="">Todas as prioridades</option>
+            <option value="critica">Crítica</option>
+            <option value="alta">Alta</option>
+            <option value="media">Média</option>
+            <option value="baixa">Baixa</option>
+          </select>
+
+          <!-- Filtro: Tipo -->
+          <select id="filter-tipo" aria-label="Filtrar por tipo">
+            <option value="">Todos os tipos</option>
+            <option value="tarefa">Tarefa</option>
+            <option value="defeito">Defeito</option>
+            <option value="melhoria">Melhoria</option>
+            <option value="documentacao">Documentação</option>
+          </select>
+
+          <span class="separator"></span>
+
+          <!-- Filtro: Projeto -->
+          <select id="filter-projeto" aria-label="Filtrar por projeto">
+            <option value="">Todos os projetos</option>
+            <option value="demandtrack-web">DemandTrack Web</option>
+            <option value="demandtrack-api">DemandTrack API</option>
+          </select>
+
+          <!-- Filtro: Responsável -->
+          <select id="filter-responsavel" aria-label="Filtrar por responsável">
+            <option value="">Todos os responsáveis</option>
+            <option value="guilherme">Guilherme</option>
+            <option value="ana">Ana</option>
+            <option value="pedro">Pedro</option>
+            <option value="marcelo">Marcelo</option>
+            <option value="nao-atribuido">Não atribuído</option>
+          </select>
+
+          <span class="separator"></span>
+
+          <!-- Busca textual -->
+          <input type="text" class="search-filter" id="filter-busca" placeholder="Buscar por título ou descrição…" aria-label="Busca textual">
+        </div>
+
+        <!-- Tabela de demandas -->
+        <div class="table-wrap">
+          <table class="demandas-table" id="demandas-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Tipo</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+                <th class="col-projeto">Projeto</th>
+                <th>Responsável</th>
+                <th class="col-criacao">Criação</th>
+                <th>Prazo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Linha 1 — Em andamento / Alta / Defeito -->
+              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0231'">
+                <td class="id-cell">DEM-0231</td>
+                <td class="title-cell">
+                  <a href="demanda-detalhes.html?id=DEM-0231">Corrigir erro no filtro por responsável</a>
+                </td>
+                <td><span class="badge badge-tipo">Defeito</span></td>
+                <td><span class="badge badge-p-alta"><span class="dot"></span>Alta</span></td>
+                <td><span class="badge badge-andamento"><span class="dot"></span>Em andamento</span></td>
+                <td class="col-projeto">DemandTrack Web</td>
+                <td>Guilherme</td>
+                <td class="mono col-criacao">25/08/2026</td>
+                <td class="mono">15/09/2026</td>
+              </tr>
+
+              <!-- Linha 2 — Em revisão / Crítica / Tarefa -->
+              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0230'">
+                <td class="id-cell">DEM-0230</td>
+                <td class="title-cell">
+                  <a href="demanda-detalhes.html?id=DEM-0230">Implementar API de feriados nacionais</a>
+                </td>
+                <td><span class="badge badge-tipo">Tarefa</span></td>
+                <td><span class="badge badge-p-critica"><span class="dot"></span>Crítica</span></td>
+                <td><span class="badge badge-revisao"><span class="dot"></span>Em revisão</span></td>
+                <td class="col-projeto">DemandTrack API</td>
+                <td>Ana</td>
+                <td class="mono col-criacao">20/08/2026</td>
+                <td class="mono">02/09/2026</td>
+              </tr>
+
+              <!-- Linha 3 — Concluída / Média / Melhoria -->
+              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0219'">
+                <td class="id-cell">DEM-0219</td>
+                <td class="title-cell">
+                  <a href="demanda-detalhes.html?id=DEM-0219">Ajustar responsividade do dashboard</a>
+                </td>
+                <td><span class="badge badge-tipo">Melhoria</span></td>
+                <td><span class="badge badge-p-media"><span class="dot"></span>Média</span></td>
+                <td><span class="badge badge-concluida"><span class="dot"></span>Concluída</span></td>
+                <td class="col-projeto">DemandTrack Web</td>
+                <td>Pedro</td>
+                <td class="mono col-criacao">10/08/2026</td>
+                <td class="mono">28/08/2026</td>
+              </tr>
+
+              <!-- Linha 4 — Aberta / Baixa / Documentação -->
+              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0198'">
+                <td class="id-cell">DEM-0198</td>
+                <td class="title-cell">
+                  <a href="demanda-detalhes.html?id=DEM-0198">Documentar endpoints da API de demandas</a>
+                </td>
+                <td><span class="badge badge-tipo">Documentação</span></td>
+                <td><span class="badge badge-p-baixa"><span class="dot"></span>Baixa</span></td>
+                <td><span class="badge badge-aberta"><span class="dot"></span>Aberta</span></td>
+                <td class="col-projeto">DemandTrack API</td>
+                <td>—</td>
+                <td class="mono col-criacao">01/08/2026</td>
+                <td class="mono">—</td>
+              </tr>
+
+              <!-- Linha 5 — Em andamento / Crítica / Tarefa -->
+              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0225'">
+                <td class="id-cell">DEM-0225</td>
+                <td class="title-cell">
+                  <a href="demanda-detalhes.html?id=DEM-0225">Implementar autenticação JWT no backend</a>
+                </td>
+                <td><span class="badge badge-tipo">Tarefa</span></td>
+                <td><span class="badge badge-p-critica"><span class="dot"></span>Crítica</span></td>
+                <td><span class="badge badge-andamento"><span class="dot"></span>Em andamento</span></td>
+                <td class="col-projeto">DemandTrack API</td>
+                <td>Marcelo</td>
+                <td class="mono col-criacao">18/08/2026</td>
+                <td class="mono">05/09/2026</td>
+              </tr>
+
+              <!-- Linha 6 — Cancelada / Baixa / Tarefa -->
+              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0201'">
+                <td class="id-cell">DEM-0201</td>
+                <td class="title-cell">
+                  <a href="demanda-detalhes.html?id=DEM-0201">Tela de exportação de relatórios</a>
+                </td>
+                <td><span class="badge badge-tipo">Tarefa</span></td>
+                <td><span class="badge badge-p-baixa"><span class="dot"></span>Baixa</span></td>
+                <td><span class="badge badge-cancelada"><span class="dot"></span>Cancelada</span></td>
+                <td class="col-projeto">DemandTrack Web</td>
+                <td>—</td>
+                <td class="mono col-criacao">05/08/2026</td>
+                <td class="mono">—</td>
+              </tr>
+
+              <!-- Linha 7 — Aberta / Alta / Melhoria -->
+              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0233'">
+                <td class="id-cell">DEM-0233</td>
+                <td class="title-cell">
+                  <a href="demanda-detalhes.html?id=DEM-0233">Adicionar validação de prazo com API de feriados</a>
+                </td>
+                <td><span class="badge badge-tipo">Melhoria</span></td>
+                <td><span class="badge badge-p-alta"><span class="dot"></span>Alta</span></td>
+                <td><span class="badge badge-aberta"><span class="dot"></span>Aberta</span></td>
+                <td class="col-projeto">DemandTrack Web</td>
+                <td>Guilherme</td>
+                <td class="mono col-criacao">29/08/2026</td>
+                <td class="mono">20/09/2026</td>
+              </tr>
+
+              <!-- Linha 8 — Em revisão / Média / Defeito -->
+              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0228'">
+                <td class="id-cell">DEM-0228</td>
+                <td class="title-cell">
+                  <a href="demanda-detalhes.html?id=DEM-0228">Corrigir badge de cancelada sem riscado</a>
+                </td>
+                <td><span class="badge badge-tipo">Defeito</span></td>
+                <td><span class="badge badge-p-media"><span class="dot"></span>Média</span></td>
+                <td><span class="badge badge-revisao"><span class="dot"></span>Em revisão</span></td>
+                <td class="col-projeto">DemandTrack Web</td>
+                <td>Ana</td>
+                <td class="mono col-criacao">22/08/2026</td>
+                <td class="mono">10/09/2026</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Rodapé da tabela — contagem e ordenação -->
+          <div class="table-footer">
+            <span class="results-count">8 demandas encontradas</span>
+            <div class="sort-controls">
+              <label for="sort-by">Ordenar por</label>
+              <select id="sort-by">
+                <option value="criacao-desc">Criação (recente)</option>
+                <option value="criacao-asc">Criação (antiga)</option>
+                <option value="prioridade-desc">Prioridade (maior)</option>
+                <option value="prioridade-asc">Prioridade (menor)</option>
+                <option value="prazo-asc">Prazo (próximo)</option>
+                <option value="prazo-desc">Prazo (distante)</option>
+                <option value="status">Status</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /.app-body -->
+    </main>
+  </div><!-- /.app-shell -->
+
+</body>
+</html>

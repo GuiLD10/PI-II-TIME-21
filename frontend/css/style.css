@@ -1,0 +1,120 @@
+/*
+ * style.css — Design Tokens e Reset Global
+ * Fonte única da verdade para variáveis do design system.
+ * Autor: Guilherme Lange Dallora
+ */
+
+/* ============================================================
+   1. TOKENS — variáveis de design
+   ============================================================ */
+:root {
+  /* Cores — base */
+  --color-white: #FFFFFF;
+  --color-bg: #F6F8FB;
+  --color-surface: #FFFFFF;
+  --color-border: #DCE3ED;
+  --color-border-strong: #B9C6D9;
+
+  /* Cores — texto */
+  --color-text: #10203A;
+  --color-text-secondary: #56698A;
+  --color-text-muted: #8C9AB5;
+
+  /* Cores — azul principal (marca) */
+  --color-primary-900: #0B2559;
+  --color-primary-700: #123C8C;
+  --color-primary-600: #1A50B8;
+  --color-primary-500: #2563EB;
+  --color-primary-100: #DCE7FB;
+  --color-primary-50:  #F0F5FE;
+
+  /* Cores — status da demanda */
+  --status-aberta: #64748B;
+  --status-aberta-bg: #EEF1F5;
+  --status-andamento: #2563EB;
+  --status-andamento-bg: #E5EEFD;
+  --status-revisao: #7C3AED;
+  --status-revisao-bg: #F1E9FE;
+  --status-concluida: #16A34A;
+  --status-concluida-bg: #E4F6EA;
+  --status-cancelada: #94A3B8;
+  --status-cancelada-bg: #F1F3F6;
+
+  /* Cores — prioridade */
+  --priority-critica: #DC2626;
+  --priority-critica-bg: #FCE8E8;
+  --priority-alta: #EA580C;
+  --priority-alta-bg: #FDEEE3;
+  --priority-media: #B45309;
+  --priority-media-bg: #FCF1DD;
+  --priority-baixa: #16A34A;
+  --priority-baixa-bg: #E4F6EA;
+
+  /* Semânticas gerais */
+  --color-danger: #DC2626;
+  --color-danger-bg: #FCE8E8;
+  --color-success: #16A34A;
+
+  /* Tipografia */
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+
+  /* Escala tipográfica (base 16px) */
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-md: 1.125rem;   /* 18px */
+  --text-lg: 1.375rem;   /* 22px */
+  --text-xl: 1.75rem;    /* 28px */
+  --text-2xl: 2.25rem;   /* 36px */
+
+  /* Espaçamento — grade de 8px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Raio e sombra */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(16, 32, 58, 0.06);
+  --shadow-md: 0 4px 16px rgba(16, 32, 58, 0.08);
+
+  /* Layout */
+  --sidebar-width: 240px;
+  --header-height: 64px;
+}
+
+/* ============================================================
+   2. RESET E BASE
+   ============================================================ */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { margin: 0 0 var(--space-2) 0; font-weight: 700; letter-spacing: -0.01em; }
+p { margin: 0 0 var(--space-3) 0; color: var(--color-text-secondary); }
+a { color: var(--color-primary-600); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+code { font-family: var(--font-mono); }
