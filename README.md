@@ -45,4 +45,53 @@ O projeto consiste no desenvolvimento de um Sistema de Acompanhamento de Demanda
 - GitHub
 - GitHub Projects
 
+## Como executar
+
+### Pré-requisitos
+
+- [Node.js](https://nodejs.org/) — versão LTS (22.x ou superior)
+- npm (incluso com o Node.js)
+
+### Backend
+
+1. Acesse a pasta do backend:
+
+```bash
+cd backend
+```
+
+2. Instale as dependências:
+
+```bash
+npm install
+```
+
+3. Configure as variáveis de ambiente:
+
+```bash
+cp .env.example .env
+```
+
+O arquivo `.env` já vem com as configurações padrão (porta 3000, ambiente development). Ajuste se necessário.
+
+4. Inicie o servidor em modo de desenvolvimento:
+
+```bash
+npm run dev
+```
+
+5. Verifique se o servidor está funcionando acessando no navegador ou via terminal:
+
+```
+http://localhost:3000
+```
+
+### Scripts disponíveis (backend)
+
+| Comando | Descrição |
+|---------|-----------|
+| `npm run dev` | Inicia o servidor com hot-reload (desenvolvimento) |
+| `npm run build` | Compila o TypeScript para a pasta `dist/` |
+| `npm start` | Executa o servidor a partir do build compilado |
+
 Projeto acadêmico desenvolvido para a disciplina Projeto Integrador II — PUC-Campinas — 2026.
