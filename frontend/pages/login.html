@@ -1,4 +1,8 @@
-
+<!--
+  login.html — Login
+  Tela inicial de acesso ao sistema de demandas.
+  Autor: Bruno Arias Alves Cruz
+-->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -55,11 +59,18 @@
     }
     input {
       width: 100%;
-      margin-bottom: 16px;
+      margin-bottom: 8px;
       padding: 12px;
       border: 1px solid #b9c6d9;
       border-radius: 6px;
       font-size: 14px;
+    }
+    /* Bruno Arias Alves Cruz */
+    .mensagem-erro {
+      min-height: 16px;
+      margin: 0 0 8px;
+      color: #dc2626;
+      font-size: 12px;
     }
     .botao {
       display: block;
@@ -98,18 +109,12 @@
       padding: 0;
       accent-color: #2563eb;
     }
-    .link-senha,
-    .link-criar-conta {
+    /* Bruno Arias Alves Cruz */
+    .link-senha {
       color: #123c8c;
       text-decoration: none;
       font-size: 12px;
       font-weight: bold;
-    }
-    .link-criar-conta {
-      display: block;
-      margin-top: 14px;
-      text-align: center;
-      font-size: 13px;
     }
   </style>
 </head>
@@ -118,11 +123,14 @@
     <div class="logo">DemandTrack</div>
     <h1>Entrar no sistema</h1>
     <p>Tela inicial de acesso ao sistema de demandas.</p>
-    <form action="demandas.html">
+    <!-- Bruno Arias Alves Cruz -->
+    <form id="form-login" action="demandas.html" novalidate>
       <label for="email">E-mail</label>
       <input type="email" id="email" placeholder="Digite seu e-mail">
+      <p class="mensagem-erro" id="erro-email"></p>
       <label for="senha">Senha</label>
       <input type="password" id="senha" placeholder="Digite sua senha">
+      <p class="mensagem-erro" id="erro-senha"></p>
       <div class="opcoes-login">
         <label class="lembrar">
           <input type="checkbox">
@@ -132,7 +140,8 @@
       </div>
       <button class="botao" type="submit">Entrar</button>
     </form>
-    <a class="link-criar-conta" href="registrar-conta.html">Criar conta</a>
   </main>
+  <!-- Validações -->
+  <script src="../js/pages/login.js"></script>
 </body>
 </html>
