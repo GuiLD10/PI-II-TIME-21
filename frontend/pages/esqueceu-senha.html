@@ -1,3 +1,8 @@
+<!--
+  esqueceu-senha.html — Recuperar Senha
+  Formulário para solicitar instruções de recuperação de senha.
+  Autor: Bruno Arias Alves Cruz
+-->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -53,11 +58,24 @@
     }
     input {
       width: 100%;
-      margin-bottom: 16px;
+      margin-bottom: 8px;
       padding: 12px;
       border: 1px solid #b9c6d9;
       border-radius: 6px;
       font-size: 14px;
+    }
+    /* Bruno Arias Alves Cruz */
+    .mensagem-erro,
+    .mensagem-sucesso {
+      min-height: 16px;
+      margin: 0 0 12px;
+      font-size: 12px;
+    }
+    .mensagem-erro {
+      color: #dc2626;
+    }
+    .mensagem-sucesso {
+      color: #15803d;
     }
     .botao {
       display: block;
@@ -89,10 +107,17 @@
     <div class="logo">DemandTrack</div>
     <h1>Recuperar senha</h1>
     <p>Informe seu e-mail para receber as instrucoes de recuperacao.</p>
-    <label for="email">E-mail</label>
-    <input type="email" id="email" placeholder="Digite seu e-mail">
-    <button class="botao" type="button">Enviar instrucoes</button>
+    <!-- Bruno Arias Alves Cruz -->
+    <form id="form-recuperar-senha" novalidate>
+      <label for="email">E-mail</label>
+      <input type="email" id="email" placeholder="Digite seu e-mail">
+      <p class="mensagem-erro" id="erro-email"></p>
+      <p class="mensagem-sucesso" id="mensagem-sucesso"></p>
+      <button class="botao" type="submit">Enviar instrucoes</button>
+    </form>
     <a class="link-voltar" href="login.html">Voltar para o login</a>
   </main>
+  <!-- Validações -->
+  <script src="../js/pages/esqueceu-senha.js"></script>
 </body>
 </html>
