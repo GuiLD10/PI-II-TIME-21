@@ -24,7 +24,7 @@
 <body>
 
   <!-- ============================================================
-       APP SHELL — Sidebar + Área principal
+        APP SHELL — Sidebar + Área principal
        ============================================================ -->
   <div class="app-shell">
 
@@ -75,65 +75,71 @@
         </div>
 
         <!-- Formulário de Cadastro e Edição -->
-        <form class="form-grid" id="form-demanda" onsubmit="return false;">
+        <form class="form-grid" id="form-demanda" novalidate>
           
           <!-- Título -->
           <div class="field full">
             <label for="titulo">Título *</label>
-            <input type="text" id="titulo" name="titulo" placeholder="Ex.: Corrigir erro no filtro por responsável" required>
+            <input type="text" id="titulo" name="titulo" placeholder="Ex.: Corrigir erro no filtro por responsável">
+            <span class="error-msg" id="erro-titulo" style="color: var(--color-danger, #e53e3e); font-size: 0.85rem; margin-top: 4px; display: block;"></span>
           </div>
 
           <!-- Descrição -->
           <div class="field full">
             <label for="descricao">Descrição *</label>
-            <textarea id="descricao" name="descricao" placeholder="Descreva os detalhes da demanda, passos para reproduzir ou critérios de aceite…" required></textarea>
+            <textarea id="descricao" name="descricao" placeholder="Descreva os detalhes da demanda, passos para reproduzir ou critérios de aceite…"></textarea>
+            <span class="error-msg" id="erro-descricao" style="color: var(--color-danger, #e53e3e); font-size: 0.85rem; margin-top: 4px; display: block;"></span>
           </div>
 
           <!-- Tipo da Demanda -->
           <div class="field">
             <label for="tipo">Tipo *</label>
-            <select id="tipo" name="tipo" required>
+            <select id="tipo" name="tipo">
               <option value="" disabled selected>Selecione o tipo</option>
               <option value="Tarefa">Tarefa</option>
               <option value="Defeito">Defeito</option>
               <option value="Melhoria">Melhoria</option>
               <option value="Documentação">Documentação</option>
             </select>
+            <span class="error-msg" id="erro-tipo" style="color: var(--color-danger, #e53e3e); font-size: 0.85rem; margin-top: 4px; display: block;"></span>
           </div>
 
           <!-- Prioridade -->
           <div class="field">
             <label for="prioridade">Prioridade *</label>
-            <select id="prioridade" name="prioridade" required>
+            <select id="prioridade" name="prioridade">
               <option value="" disabled selected>Selecione a prioridade</option>
               <option value="Baixa">Baixa</option>
               <option value="Média">Média</option>
               <option value="Alta">Alta</option>
               <option value="Crítica">Crítica</option>
             </select>
+            <span class="error-msg" id="erro-prioridade" style="color: var(--color-danger, #e53e3e); font-size: 0.85rem; margin-top: 4px; display: block;"></span>
           </div>
 
           <!-- Status da Demanda -->
           <div class="field">
             <label for="status">Status *</label>
-            <select id="status" name="status" required>
+            <select id="status" name="status">
               <option value="Aberta" selected>Aberta</option>
               <option value="Em andamento">Em andamento</option>
               <option value="Em revisão">Em revisão</option>
               <option value="Concluída">Concluída</option>
               <option value="Cancelada">Cancelada</option>
             </select>
+            <span class="error-msg" id="erro-status" style="color: var(--color-danger, #e53e3e); font-size: 0.85rem; margin-top: 4px; display: block;"></span>
           </div>
 
           <!-- Projeto Associado -->
           <div class="field">
             <label for="projeto">Projeto Associado *</label>
-            <select id="projeto" name="projeto" required>
+            <select id="projeto" name="projeto">
               <option value="" disabled selected>Selecione o projeto</option>
               <option value="1">DemandTrack Web</option>
               <option value="2">API Backend Node.js</option>
               <option value="3">Módulo de Autenticação</option>
             </select>
+            <span class="error-msg" id="erro-projeto" style="color: var(--color-danger, #e53e3e); font-size: 0.85rem; margin-top: 4px; display: block;"></span>
           </div>
 
           <!-- Responsável -->
@@ -145,14 +151,19 @@
               <option value="Ana">Ana</option>
               <option value="Carlos">Carlos</option>
             </select>
+            <span class="error-msg" id="erro-responsavel" style="color: var(--color-danger, #e53e3e); font-size: 0.85rem; margin-top: 4px; display: block;"></span>
           </div>
 
           <!-- Prazo de Finalização -->
           <div class="field">
             <label for="prazo">Prazo de Finalização *</label>
-            <input type="date" id="prazo" name="prazo" required>
-            <!-- Validação visual de erro exigida no escopo (Feriados Nacionais) -->
-            <span class="error-msg" id="erro-feriado" style="display: none;">Esta data é um feriado nacional — escolha outra.</span>
+            <input type="date" id="prazo" name="prazo">
+            <span class="error-msg" id="erro-prazo" style="color: var(--color-danger, #e53e3e); font-size: 0.85rem; margin-top: 4px; display: block;"></span>
+          </div>
+
+          <!-- Mensagem de Sucesso (Opcional) -->
+          <div class="field full">
+            <span id="mensagem-sucesso" style="color: #2e7d32; font-weight: 500; display: block; margin-top: 8px;"></span>
           </div>
 
           <!-- Ações -->
@@ -167,5 +178,7 @@
     </main>
   </div><!-- /.app-shell -->
 
+  <!-- Script JS de validação -->
+  <script src="../js/demanda-cadastro.js"></script>
 </body>
 </html>
