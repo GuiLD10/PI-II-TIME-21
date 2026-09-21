@@ -101,4 +101,6 @@ http://localhost:3000
 | GET | `/api/health` | Verificação do estado do servidor |
 | GET | `/api/dashboard` | Dados da tela de dashboard: resumo, distribuição por status e tipo, demandas recentes e demandas que exigem atenção |
 
+> A tela de dashboard (`frontend/pages/dashboard.html`) carrega seus dados de `http://localhost:3000/api/dashboard`. Para ela exibir as informações, o backend precisa estar em execução (`npm run dev`).
+
 Projeto acadêmico desenvolvido para a disciplina Projeto Integrador II — PUC-Campinas — 2026.

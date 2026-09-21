@@ -2,6 +2,7 @@
   dashboard.html — Dashboard
   Visão geral das demandas: indicadores (cards de estatística), distribuição
   por status e por tipo, demandas recentes e demandas que exigem atenção.
+  Os dados são carregados da API (GET /api/dashboard) por dashboard.js.
   Autor: Marcelo França Michelino de Oliveira
 -->
 <!DOCTYPE html>
@@ -67,27 +68,33 @@
           <button class="btn btn-primary" id="btn-nova-demanda">+ Nova demanda</button>
         </div>
 
+        <!-- Aviso de falha ao carregar os dados da API -->
+        <div class="dashboard-erro" id="dashboard-erro" role="alert" hidden>
+          <span>Não foi possível carregar os dados do dashboard. Verifique se o servidor está em execução.</span>
+          <button class="btn btn-secondary btn-sm" id="btn-tentar-novamente">Tentar novamente</button>
+        </div>
+
         <!-- Indicadores -->
         <section class="card-grid stats-grid" aria-label="Indicadores gerais">
           <div class="card stat-card accent">
             <div class="stat-label">Total de demandas</div>
-            <div class="stat-value">8</div>
+            <div class="stat-value" id="stat-total">—</div>
           </div>
           <div class="card stat-card stat-andamento">
             <div class="stat-label">Em andamento</div>
-            <div class="stat-value">2</div>
+            <div class="stat-value" id="stat-andamento">—</div>
           </div>
           <div class="card stat-card stat-revisao">
             <div class="stat-label">Em revisão</div>
-            <div class="stat-value">2</div>
+            <div class="stat-value" id="stat-revisao">—</div>
           </div>
           <div class="card stat-card stat-concluida">
             <div class="stat-label">Concluídas</div>
-            <div class="stat-value">1</div>
+            <div class="stat-value" id="stat-concluida">—</div>
           </div>
           <div class="card stat-card stat-critica">
             <div class="stat-label">Críticas em aberto</div>
-            <div class="stat-value">2</div>
+            <div class="stat-value" id="stat-criticas">—</div>
           </div>
         </section>
 
@@ -98,35 +105,11 @@
           <section class="panel" aria-labelledby="titulo-status">
             <div class="panel-header">
               <h2 id="titulo-status">Demandas por status</h2>
-              <span class="count">8 no total</span>
+              <span class="count" id="count-status">—</span>
             </div>
             <div class="panel-body">
-              <ul class="bar-list">
-                <li class="bar-row" title="Aberta: 2 demandas (25%)">
-                  <span class="bar-label"><span class="dot dot-aberta"></span>Aberta</span>
-                  <span class="bar-track"><span class="bar-fill bar-aberta" style="--pct: 25%"></span></span>
-                  <span class="bar-value">2 <span class="bar-pct">25%</span></span>
-                </li>
-                <li class="bar-row" title="Em andamento: 2 demandas (25%)">
-                  <span class="bar-label"><span class="dot dot-andamento"></span>Em andamento</span>
-                  <span class="bar-track"><span class="bar-fill bar-andamento" style="--pct: 25%"></span></span>
-                  <span class="bar-value">2 <span class="bar-pct">25%</span></span>
-                </li>
-                <li class="bar-row" title="Em revisão: 2 demandas (25%)">
-                  <span class="bar-label"><span class="dot dot-revisao"></span>Em revisão</span>
-                  <span class="bar-track"><span class="bar-fill bar-revisao" style="--pct: 25%"></span></span>
-                  <span class="bar-value">2 <span class="bar-pct">25%</span></span>
-                </li>
-                <li class="bar-row" title="Concluída: 1 demanda (12,5%)">
-                  <span class="bar-label"><span class="dot dot-concluida"></span>Concluída</span>
-                  <span class="bar-track"><span class="bar-fill bar-concluida" style="--pct: 12.5%"></span></span>
-                  <span class="bar-value">1 <span class="bar-pct">13%</span></span>
-                </li>
-                <li class="bar-row" title="Cancelada: 1 demanda (12,5%)">
-                  <span class="bar-label"><span class="dot dot-cancelada"></span>Cancelada</span>
-                  <span class="bar-track"><span class="bar-fill bar-cancelada" style="--pct: 12.5%"></span></span>
-                  <span class="bar-value">1 <span class="bar-pct">13%</span></span>
-                </li>
+              <ul class="bar-list" id="lista-status">
+                <li class="state-msg">Carregando…</li>
               </ul>
             </div>
           </section>
@@ -135,30 +118,11 @@
           <section class="panel" aria-labelledby="titulo-tipo">
             <div class="panel-header">
               <h2 id="titulo-tipo">Demandas por tipo</h2>
-              <span class="count">8 no total</span>
+              <span class="count" id="count-tipo">—</span>
             </div>
             <div class="panel-body">
-              <ul class="bar-list">
-                <li class="bar-row" title="Tarefa: 3 demandas (37,5%)">
-                  <span class="bar-label">Tarefa</span>
-                  <span class="bar-track"><span class="bar-fill bar-tipo" style="--pct: 37.5%"></span></span>
-                  <span class="bar-value">3 <span class="bar-pct">38%</span></span>
-                </li>
-                <li class="bar-row" title="Defeito: 2 demandas (25%)">
-                  <span class="bar-label">Defeito</span>
-                  <span class="bar-track"><span class="bar-fill bar-tipo" style="--pct: 25%"></span></span>
-                  <span class="bar-value">2 <span class="bar-pct">25%</span></span>
-                </li>
-                <li class="bar-row" title="Melhoria: 2 demandas (25%)">
-                  <span class="bar-label">Melhoria</span>
-                  <span class="bar-track"><span class="bar-fill bar-tipo" style="--pct: 25%"></span></span>
-                  <span class="bar-value">2 <span class="bar-pct">25%</span></span>
-                </li>
-                <li class="bar-row" title="Documentação: 1 demanda (12,5%)">
-                  <span class="bar-label">Documentação</span>
-                  <span class="bar-track"><span class="bar-fill bar-tipo" style="--pct: 12.5%"></span></span>
-                  <span class="bar-value">1 <span class="bar-pct">13%</span></span>
-                </li>
+              <ul class="bar-list" id="lista-tipo">
+                <li class="state-msg">Carregando…</li>
               </ul>
             </div>
           </section>
@@ -184,56 +148,9 @@
                   <th class="col-prazo">Prazo</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr data-href="demanda-detalhes.html?id=DEM-0233">
-                  <td class="id-cell">DEM-0233</td>
-                  <td class="title-cell">
-                    <a href="demanda-detalhes.html?id=DEM-0233">Adicionar validação de prazo com API de feriados</a>
-                  </td>
-                  <td><span class="badge badge-p-alta"><span class="dot"></span>Alta</span></td>
-                  <td><span class="badge badge-aberta"><span class="dot"></span>Aberta</span></td>
-                  <td class="col-responsavel">Guilherme</td>
-                  <td class="mono col-prazo">20/09/2026</td>
-                </tr>
-                <tr data-href="demanda-detalhes.html?id=DEM-0231">
-                  <td class="id-cell">DEM-0231</td>
-                  <td class="title-cell">
-                    <a href="demanda-detalhes.html?id=DEM-0231">Corrigir erro no filtro por responsável</a>
-                  </td>
-                  <td><span class="badge badge-p-alta"><span class="dot"></span>Alta</span></td>
-                  <td><span class="badge badge-andamento"><span class="dot"></span>Em andamento</span></td>
-                  <td class="col-responsavel">Guilherme</td>
-                  <td class="mono col-prazo">15/09/2026</td>
-                </tr>
-                <tr data-href="demanda-detalhes.html?id=DEM-0228">
-                  <td class="id-cell">DEM-0228</td>
-                  <td class="title-cell">
-                    <a href="demanda-detalhes.html?id=DEM-0228">Corrigir badge de cancelada sem riscado</a>
-                  </td>
-                  <td><span class="badge badge-p-media"><span class="dot"></span>Média</span></td>
-                  <td><span class="badge badge-revisao"><span class="dot"></span>Em revisão</span></td>
-                  <td class="col-responsavel">Ana</td>
-                  <td class="mono col-prazo">10/09/2026</td>
-                </tr>
-                <tr data-href="demanda-detalhes.html?id=DEM-0230">
-                  <td class="id-cell">DEM-0230</td>
-                  <td class="title-cell">
-                    <a href="demanda-detalhes.html?id=DEM-0230">Implementar API de feriados nacionais</a>
-                  </td>
-                  <td><span class="badge badge-p-critica"><span class="dot"></span>Crítica</span></td>
-                  <td><span class="badge badge-revisao"><span class="dot"></span>Em revisão</span></td>
-                  <td class="col-responsavel">Ana</td>
-                  <td class="mono col-prazo">02/09/2026</td>
-                </tr>
-                <tr data-href="demanda-detalhes.html?id=DEM-0225">
-                  <td class="id-cell">DEM-0225</td>
-                  <td class="title-cell">
-                    <a href="demanda-detalhes.html?id=DEM-0225">Implementar autenticação JWT no backend</a>
-                  </td>
-                  <td><span class="badge badge-p-critica"><span class="dot"></span>Crítica</span></td>
-                  <td><span class="badge badge-andamento"><span class="dot"></span>Em andamento</span></td>
-                  <td class="col-responsavel">Marcelo</td>
-                  <td class="mono col-prazo">05/09/2026</td>
+              <tbody id="tabela-recentes">
+                <tr>
+                  <td colspan="6" class="state-msg">Carregando…</td>
                 </tr>
               </tbody>
             </table>
@@ -243,61 +160,10 @@
           <section class="panel" aria-labelledby="titulo-atencao">
             <div class="panel-header">
               <h2 id="titulo-atencao">Exigem atenção</h2>
-              <span class="count">4</span>
+              <span class="count" id="count-atencao">—</span>
             </div>
-            <ul class="attention-list">
-              <li>
-                <a href="demanda-detalhes.html?id=DEM-0230" class="attention-item">
-                  <div class="attention-top">
-                    <span class="attention-id">DEM-0230</span>
-                    <span class="badge badge-p-critica"><span class="dot"></span>Crítica</span>
-                  </div>
-                  <div class="attention-title">Implementar API de feriados nacionais</div>
-                  <div class="attention-meta">
-                    <span>Ana</span>
-                    <span class="mono">Prazo: 02/09</span>
-                  </div>
-                </a>
-              </li>
-              <li>
-                <a href="demanda-detalhes.html?id=DEM-0225" class="attention-item">
-                  <div class="attention-top">
-                    <span class="attention-id">DEM-0225</span>
-                    <span class="badge badge-p-critica"><span class="dot"></span>Crítica</span>
-                  </div>
-                  <div class="attention-title">Implementar autenticação JWT no backend</div>
-                  <div class="attention-meta">
-                    <span>Marcelo</span>
-                    <span class="mono">Prazo: 05/09</span>
-                  </div>
-                </a>
-              </li>
-              <li>
-                <a href="demanda-detalhes.html?id=DEM-0231" class="attention-item">
-                  <div class="attention-top">
-                    <span class="attention-id">DEM-0231</span>
-                    <span class="badge badge-p-alta"><span class="dot"></span>Alta</span>
-                  </div>
-                  <div class="attention-title">Corrigir erro no filtro por responsável</div>
-                  <div class="attention-meta">
-                    <span>Guilherme</span>
-                    <span class="mono">Prazo: 15/09</span>
-                  </div>
-                </a>
-              </li>
-              <li>
-                <a href="demanda-detalhes.html?id=DEM-0233" class="attention-item">
-                  <div class="attention-top">
-                    <span class="attention-id">DEM-0233</span>
-                    <span class="badge badge-p-alta"><span class="dot"></span>Alta</span>
-                  </div>
-                  <div class="attention-title">Adicionar validação de prazo com API de feriados</div>
-                  <div class="attention-meta">
-                    <span>Guilherme</span>
-                    <span class="mono">Prazo: 20/09</span>
-                  </div>
-                </a>
-              </li>
+            <ul class="attention-list" id="lista-atencao">
+              <li class="state-msg">Carregando…</li>
             </ul>
           </section>
         </div>

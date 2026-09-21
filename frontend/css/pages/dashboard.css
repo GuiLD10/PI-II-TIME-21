@@ -27,6 +27,37 @@
 }
 
 /* ============================================================
+   1.1 AVISO DE ERRO — Falha ao carregar os dados da API
+   ============================================================ */
+.dashboard-erro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-danger-bg);
+  border: 1px solid #F3C4C4;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-danger);
+}
+
+.dashboard-erro[hidden] {
+  display: none;
+}
+
+/* Mensagem de estado (carregando, vazio, indisponível) */
+.state-msg {
+  list-style: none;
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* ============================================================
    2. INDICADORES — Cards de estatística
    ============================================================ */
 .stats-grid {
