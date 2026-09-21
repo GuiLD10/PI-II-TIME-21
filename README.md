@@ -94,4 +94,11 @@ http://localhost:3000
 | `npm run build` | Compila o TypeScript para a pasta `dist/` |
 | `npm start` | Executa o servidor a partir do build compilado |
 
+### Endpoints disponíveis (backend)
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/api/health` | Verificação do estado do servidor |
+| GET | `/api/dashboard` | Dados da tela de dashboard: resumo, distribuição por status e tipo, demandas recentes e demandas que exigem atenção |
+
 Projeto acadêmico desenvolvido para a disciplina Projeto Integrador II — PUC-Campinas — 2026.
