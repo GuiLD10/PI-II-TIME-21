@@ -1,0 +1,296 @@
+/*
+ * dashboard.css — Estilos específicos da página de dashboard
+ * Cabeçalho, indicadores, painéis, gráficos de barras e listas
+ * Autor: Marcelo França Michelino de Oliveira
+ */
+
+/* ============================================================
+   1. CABEÇALHO DA PÁGINA — Título + Botão Nova Demanda
+   ============================================================ */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-5);
+}
+
+.page-header h1 {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  margin: 0;
+}
+
+.page-header .subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin: var(--space-1) 0 0 0;
+}
+
+/* ============================================================
+   2. INDICADORES — Cards de estatística
+   ============================================================ */
+.stats-grid {
+  margin-bottom: var(--space-5);
+}
+
+/* Faixa lateral na cor semântica do status/prioridade do indicador */
+.stat-card.stat-andamento { border-left: 3px solid var(--status-andamento); }
+.stat-card.stat-revisao   { border-left: 3px solid var(--status-revisao); }
+.stat-card.stat-concluida { border-left: 3px solid var(--status-concluida); }
+.stat-card.stat-critica   { border-left: 3px solid var(--priority-critica); }
+
+/* ============================================================
+   3. PAINÉIS — Contêiner de cada bloco do dashboard
+   ============================================================ */
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+  align-items: start;
+}
+
+.dash-grid.dash-grid-main {
+  grid-template-columns: 1fr 360px;
+  margin-bottom: 0;
+}
+
+.panel {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.panel-header h2 {
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.panel-header .count {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  background: var(--color-border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.panel-header .panel-link {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.panel-body {
+  padding: var(--space-4);
+}
+
+/* ============================================================
+   4. GRÁFICOS DE BARRAS — Distribuição por status e por tipo
+   ============================================================ */
+.bar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 136px 1fr 64px;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.bar-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.bar-label .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-aberta    { background: var(--status-aberta); }
+.dot-andamento { background: var(--status-andamento); }
+.dot-revisao   { background: var(--status-revisao); }
+.dot-concluida { background: var(--status-concluida); }
+.dot-cancelada { background: var(--status-cancelada); }
+
+.bar-track {
+  height: 8px;
+  background: var(--color-bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  width: var(--pct);
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  transition: width 0.3s ease;
+}
+
+.bar-aberta    { background: var(--status-aberta); }
+.bar-andamento { background: var(--status-andamento); }
+.bar-revisao   { background: var(--status-revisao); }
+.bar-concluida { background: var(--status-concluida); }
+.bar-cancelada { background: var(--status-cancelada); }
+.bar-tipo      { background: var(--color-primary-500); }
+
+.bar-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: right;
+}
+
+.bar-value .bar-pct {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--color-text-muted);
+  margin-left: var(--space-1);
+}
+
+/* ============================================================
+   5. TABELA — Demandas recentes
+   ============================================================ */
+.dashboard-table tbody tr {
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.dashboard-table .title-cell {
+  font-weight: 500;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-table .title-cell a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.dashboard-table .title-cell a:hover {
+  color: var(--color-primary-600);
+  text-decoration: underline;
+}
+
+/* ============================================================
+   6. LISTA — Demandas que exigem atenção
+   ============================================================ */
+.attention-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.attention-list li {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.attention-list li:last-child {
+  border-bottom: none;
+}
+
+.attention-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background 0.1s ease;
+}
+
+.attention-item:hover {
+  background: var(--color-primary-50);
+  text-decoration: none;
+}
+
+.attention-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.attention-id {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.attention-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.attention-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.attention-meta .mono {
+  font-family: var(--font-mono);
+}
+
+/* ============================================================
+   7. RESPONSIVIDADE
+   ============================================================ */
+@media (max-width: 1100px) {
+  .dash-grid,
+  .dash-grid.dash-grid-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .bar-row {
+    grid-template-columns: 112px 1fr 56px;
+    gap: var(--space-2);
+  }
+
+  /* Esconder colunas menos prioritárias em mobile */
+  .dashboard-table .col-responsavel,
+  .dashboard-table .col-prazo {
+    display: none;
+  }
+}
