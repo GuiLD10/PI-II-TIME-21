@@ -45,8 +45,6 @@ O projeto consiste no desenvolvimento de um Sistema de Acompanhamento de Demanda
 - GitHub
 - GitHub Projects
 
-## API de demandas e comentários (Reunião 4)
-
 O backend usa **Node.js 24 LTS**, TypeScript e Express. A versão está indicada em
 `.nvmrc` e em `backend/package.json`. Instale a versão 24.x pelo
 [site oficial do Node.js](https://nodejs.org/en/download/) ou use `nvm install 24`
@@ -75,10 +73,4 @@ Para compilar e executar o JavaScript gerado:
 ```bash
 npm run build
 npm start
-```
-
-Para executar os testes HTTP automatizados, incluindo respostas de erro:
-
-```bash
-npm test
 ```
