@@ -1,337 +1,124 @@
 <!--
-  demanda-detalhes.html — Detalhes de uma Demanda
-  Exibe todas as informações de uma demanda: título, descrição, tipo,
-  prioridade, status, projeto, responsável, datas, comentários e histórico.
-  Autor: Guilherme Lange Dallora
+  Autor: Guilherme Lange Dallora — detalhes e comentários carregados pela API.
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DEM-0231 — Corrigir erro no filtro por responsável — DemandTrack</title>
-  <meta name="description" content="Detalhes da demanda DEM-0231">
-
-  <!-- Fontes -->
+  <title>Detalhes da demanda — DemandTrack</title>
+  <meta name="description" content="Detalhes e comentários de uma demanda">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <!-- CSS -->
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/pages/demanda-detalhes.css">
 </head>
 <body>
-
-  <!-- ============================================================
-       APP SHELL — Sidebar + Área principal
-       ============================================================ -->
   <div class="app-shell">
-
-    <!-- Sidebar -->
     <aside class="app-sidebar">
       <div class="logo"><span class="dot"></span>DemandTrack</div>
-      <a href="dashboard.html" class="nav-item">
-        <span class="ic"></span>Dashboard
-      </a>
-      <a href="demandas.html" class="nav-item active">
-        <span class="ic"></span>Demandas
-      </a>
-      <a href="projetos.html" class="nav-item">
-        <span class="ic"></span>Projetos
-      </a>
+      <a href="dashboard.html" class="nav-item"><span class="ic"></span>Dashboard</a>
+      <a href="demandas.html" class="nav-item active"><span class="ic"></span>Demandas</a>
+      <a href="projetos.html" class="nav-item"><span class="ic"></span>Projetos</a>
     </aside>
-
-    <!-- Área principal -->
     <main class="app-main">
-
-      <!-- Topbar -->
       <div class="app-topbar">
-        <input type="text" class="search-input" id="global-search" placeholder="Buscar por título ou descrição…">
-        <div class="user">
-          <div class="avatar">GH</div>
-          Guilherme
+        <input type="search" class="search-input" id="global-search" aria-label="Buscar demandas" placeholder="Buscar por título ou descrição…">
+        <div class="user"><div class="avatar">DT</div>Equipe</div>
+      </div>
+      <div class="app-body">
+        <nav class="breadcrumb" aria-label="Navegação contextual">
+          <a href="demandas.html">Demandas</a><span class="separator">/</span>
+          <span class="current" id="demanda-breadcrumb">Detalhes</span>
+        </nav>
+        <p id="detalhes-mensagem" role="status" aria-live="polite">Carregando demanda…</p>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-recarregar">Tentar novamente</button>
+
+        <div id="demanda-conteudo" hidden>
+          <div class="demand-header">
+            <div class="demand-header-info">
+              <div class="demand-id" id="demanda-id"></div>
+              <h1 id="demanda-titulo"></h1>
+              <div class="demand-badges" id="demanda-badges"></div>
+            </div>
+            <div class="demand-header-actions">
+              <button class="btn btn-secondary" id="btn-editar" disabled title="Edição indisponível">Editar</button>
+              <button class="btn btn-danger" id="btn-cancelar" disabled title="Cancelamento indisponível">Cancelar demanda</button>
+            </div>
+          </div>
+
+          <div class="demand-layout">
+            <div class="demand-main">
+              <section class="detail-section">
+                <div class="detail-section-header"><h2>Descrição</h2></div>
+                <div class="detail-section-body"><p class="description-text" id="demanda-descricao"></p></div>
+              </section>
+
+              <section class="detail-section">
+                <div class="detail-section-header">
+                  <h2>Comentários</h2><span class="count" id="comentarios-count">—</span>
+                </div>
+                <div id="comentarios-lista" aria-live="polite"></div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-recarregar-comentarios" hidden>Recarregar comentários</button>
+                <form class="comment-form" id="form-comentario">
+                  <label for="comentario-usuario">Autor do comentário</label>
+                  <select id="comentario-usuario" required disabled><option value="">Selecione um usuário</option></select>
+                  <label for="novo-comentario">Novo comentário</label>
+                  <textarea id="novo-comentario" placeholder="Escreva um comentário…" required disabled></textarea>
+                  <p id="comentario-mensagem" role="status" aria-live="polite"></p>
+                  <div class="comment-form-actions">
+                    <button type="submit" class="btn btn-primary btn-sm" id="btn-comentar" disabled>Comentar</button>
+                  </div>
+                </form>
+              </section>
+
+              <section class="detail-section">
+                <div class="detail-section-header"><h2>Histórico de alterações</h2><span class="count">1</span></div>
+                <div class="history-item">
+                  <div class="history-icon">✦</div>
+                  <div class="history-content">
+                    <div class="history-text" id="demanda-criador"></div>
+                    <div class="history-date" id="historico-criacao"></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <aside class="demand-sidebar" aria-label="Informações da demanda">
+              <div class="sidebar-card">
+                <div class="sidebar-card-header">Ciclo de vida</div>
+                <div class="sidebar-card-body"><div class="lifecycle" id="demanda-ciclo"></div></div>
+              </div>
+              <div class="sidebar-card">
+                <div class="sidebar-card-header">Informações</div>
+                <div class="sidebar-card-body">
+                  <div class="meta-row"><span class="meta-label">Status</span><span class="meta-value" id="meta-status"></span></div>
+                  <div class="meta-row"><span class="meta-label">Prioridade</span><span class="meta-value" id="meta-prioridade"></span></div>
+                  <div class="meta-row"><span class="meta-label">Tipo</span><span class="meta-value" id="meta-tipo"></span></div>
+                  <div class="meta-row"><span class="meta-label">Projeto</span><span class="meta-value" id="meta-projeto"></span></div>
+                  <div class="meta-row"><span class="meta-label">Responsável</span><span class="meta-value" id="meta-responsavel"></span></div>
+                  <div class="meta-row"><span class="meta-label">Criação</span><span class="meta-value mono" id="meta-criacao"></span></div>
+                  <div class="meta-row"><span class="meta-label">Atualização</span><span class="meta-value mono" id="meta-atualizacao"></span></div>
+                  <div class="meta-row"><span class="meta-label">Prazo</span><span class="meta-value mono" id="meta-prazo"></span></div>
+                </div>
+              </div>
+              <div class="sidebar-card">
+                <div class="sidebar-card-header">Ações</div>
+                <div class="sidebar-card-body">
+                  <button class="btn btn-secondary btn-sm" id="btn-alterar-status" disabled>Alterar status</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-alterar-responsavel" disabled>Alterar responsável</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-alterar-prioridade" disabled>Alterar prioridade</button>
+                </div>
+              </div>
+            </aside>
+          </div>
         </div>
       </div>
-
-      <!-- Conteúdo da página -->
-      <div class="app-body">
-
-        <!-- Breadcrumb -->
-        <nav class="breadcrumb" aria-label="Navegação contextual">
-          <a href="demandas.html">Demandas</a>
-          <span class="separator">/</span>
-          <span class="current">DEM-0231</span>
-        </nav>
-
-        <!-- Cabeçalho da demanda -->
-        <div class="demand-header">
-          <div class="demand-header-info">
-            <div class="demand-id">DEM-0231</div>
-            <h1>Corrigir erro no filtro por responsável</h1>
-            <div class="demand-badges">
-              <span class="badge badge-andamento"><span class="dot"></span>Em andamento</span>
-              <span class="badge badge-p-alta"><span class="dot"></span>Alta</span>
-              <span class="badge badge-tipo">Defeito</span>
-            </div>
-          </div>
-          <div class="demand-header-actions">
-            <button class="btn btn-secondary" id="btn-editar">Editar</button>
-            <button class="btn btn-danger" id="btn-cancelar">Cancelar demanda</button>
-          </div>
-        </div>
-
-        <!-- Layout de duas colunas -->
-        <div class="demand-layout">
-
-          <!-- ============================================================
-               COLUNA PRINCIPAL — Descrição, Comentários, Histórico
-               ============================================================ -->
-          <div class="demand-main">
-
-            <!-- Descrição -->
-            <div class="detail-section">
-              <div class="detail-section-header">
-                <h2>Descrição</h2>
-              </div>
-              <div class="detail-section-body">
-                <p class="description-text">
-                  O filtro por responsável na listagem de demandas não está retornando os resultados corretos.
-                  Quando um usuário seleciona um responsável específico, o sistema continua exibindo todas as
-                  demandas ao invés de filtrar apenas as atribuídas ao responsável selecionado.
-                </p>
-                <p class="description-text">
-                  O problema foi identificado na query SQL que não está utilizando o parâmetro de responsável
-                  corretamente. É necessário revisar o endpoint <code>GET /api/demandas</code> e corrigir a
-                  construção da cláusula WHERE.
-                </p>
-              </div>
-            </div>
-
-            <!-- Comentários -->
-            <div class="detail-section">
-              <div class="detail-section-header">
-                <h2>Comentários</h2>
-                <span class="count">3</span>
-              </div>
-
-              <!-- Lista de comentários -->
-              <div class="comment">
-                <div class="avatar">GH</div>
-                <div class="comment-content">
-                  <div class="comment-header">
-                    <span class="author">Guilherme</span>
-                    <span class="date">25/08/2026 · 14:30</span>
-                  </div>
-                  <div class="comment-body">
-                    Identifiquei o problema. O parâmetro `responsavel_id` não está sendo passado
-                    para a query quando vem como string do frontend. Vou converter para número antes
-                    de enviar para o banco.
-                  </div>
-                </div>
-              </div>
-
-              <div class="comment">
-                <div class="avatar" style="background: var(--status-revisao-bg); color: var(--status-revisao);">AN</div>
-                <div class="comment-content">
-                  <div class="comment-header">
-                    <span class="author">Ana</span>
-                    <span class="date">26/08/2026 · 09:15</span>
-                  </div>
-                  <div class="comment-body">
-                    Boa observação! Verifica também se o filtro de projeto está com o mesmo problema.
-                    Vi que ele usa uma lógica parecida no backend.
-                  </div>
-                </div>
-              </div>
-
-              <div class="comment">
-                <div class="avatar">GH</div>
-                <div class="comment-content">
-                  <div class="comment-header">
-                    <span class="author">Guilherme</span>
-                    <span class="date">27/08/2026 · 16:42</span>
-                  </div>
-                  <div class="comment-body">
-                    Corrigi ambos os filtros. Criei uma função utilitária `parseQueryParam()` para
-                    padronizar a conversão de parâmetros. Vou submeter o PR para revisão.
-                  </div>
-                </div>
-              </div>
-
-              <!-- Formulário de novo comentário -->
-              <div class="comment-form">
-                <textarea id="novo-comentario" placeholder="Escreva um comentário…" aria-label="Novo comentário"></textarea>
-                <div class="comment-form-actions">
-                  <button class="btn btn-primary btn-sm" id="btn-comentar">Comentar</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Histórico de alterações -->
-            <div class="detail-section">
-              <div class="detail-section-header">
-                <h2>Histórico de alterações</h2>
-                <span class="count">5</span>
-              </div>
-
-              <div class="history-item">
-                <div class="history-icon">↻</div>
-                <div class="history-content">
-                  <div class="history-text">
-                    <strong>Guilherme</strong> alterou o status da demanda de
-                    <span class="badge badge-aberta" style="font-size:10px; padding:2px 6px;"><span class="dot"></span>Aberta</span>
-                    para
-                    <span class="badge badge-andamento" style="font-size:10px; padding:2px 6px;"><span class="dot"></span>Em andamento</span>
-                  </div>
-                  <div class="history-date">25/08/2026 · 14:20</div>
-                </div>
-              </div>
-
-              <div class="history-item">
-                <div class="history-icon">⚑</div>
-                <div class="history-content">
-                  <div class="history-text">
-                    <strong>Ana</strong> alterou a prioridade de
-                    <span class="badge badge-p-media" style="font-size:10px; padding:2px 6px;"><span class="dot"></span>Média</span>
-                    para
-                    <span class="badge badge-p-alta" style="font-size:10px; padding:2px 6px;"><span class="dot"></span>Alta</span>
-                  </div>
-                  <div class="history-date">25/08/2026 · 10:05</div>
-                </div>
-              </div>
-
-              <div class="history-item">
-                <div class="history-icon">👤</div>
-                <div class="history-content">
-                  <div class="history-text">
-                    <strong>Ana</strong> atribuiu o responsável para <strong>Guilherme</strong>.
-                  </div>
-                  <div class="history-date">25/08/2026 · 10:03</div>
-                </div>
-              </div>
-
-              <div class="history-item">
-                <div class="history-icon">📅</div>
-                <div class="history-content">
-                  <div class="history-text">
-                    <strong>Ana</strong> definiu o prazo de finalização para <strong>15/09/2026</strong>.
-                  </div>
-                  <div class="history-date">25/08/2026 · 10:02</div>
-                </div>
-              </div>
-
-              <div class="history-item">
-                <div class="history-icon">✦</div>
-                <div class="history-content">
-                  <div class="history-text">
-                    <strong>Ana</strong> criou a demanda.
-                  </div>
-                  <div class="history-date">25/08/2026 · 10:00</div>
-                </div>
-              </div>
-            </div>
-
-          </div><!-- /.demand-main -->
-
-          <!-- ============================================================
-               SIDEBAR — Metadados da demanda
-               ============================================================ -->
-          <div class="demand-sidebar">
-
-            <!-- Ciclo de vida -->
-            <div class="sidebar-card">
-              <div class="sidebar-card-header">Ciclo de vida</div>
-              <div class="sidebar-card-body">
-                <div class="lifecycle">
-                  <div class="lifecycle-step completed">Aberta</div>
-                  <div class="lifecycle-step active">Em andam.</div>
-                  <div class="lifecycle-step">Em revisão</div>
-                  <div class="lifecycle-step">Concluída</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Informações da demanda -->
-            <div class="sidebar-card">
-              <div class="sidebar-card-header">Informações</div>
-              <div class="sidebar-card-body">
-
-                <div class="meta-row">
-                  <span class="meta-label">Status</span>
-                  <span class="meta-value">
-                    <span class="badge badge-andamento"><span class="dot"></span>Em andamento</span>
-                  </span>
-                </div>
-
-                <div class="meta-row">
-                  <span class="meta-label">Prioridade</span>
-                  <span class="meta-value">
-                    <span class="badge badge-p-alta"><span class="dot"></span>Alta</span>
-                  </span>
-                </div>
-
-                <div class="meta-row">
-                  <span class="meta-label">Tipo</span>
-                  <span class="meta-value">
-                    <span class="badge badge-tipo">Defeito</span>
-                  </span>
-                </div>
-
-                <div class="meta-row">
-                  <span class="meta-label">Projeto</span>
-                  <span class="meta-value">DemandTrack Web</span>
-                </div>
-
-                <div class="meta-row">
-                  <span class="meta-label">Responsável</span>
-                  <span class="meta-value">
-                    <span class="meta-assignee">
-                      <span class="avatar">GH</span>
-                      Guilherme
-                    </span>
-                  </span>
-                </div>
-
-                <div class="meta-row">
-                  <span class="meta-label">Criação</span>
-                  <span class="meta-value mono">25/08/2026</span>
-                </div>
-
-                <div class="meta-row">
-                  <span class="meta-label">Atualização</span>
-                  <span class="meta-value mono">27/08/2026</span>
-                </div>
-
-                <div class="meta-row">
-                  <span class="meta-label">Prazo</span>
-                  <span class="meta-value mono">15/09/2026</span>
-                </div>
-
-              </div>
-            </div>
-
-            <!-- Ações rápidas -->
-            <div class="sidebar-card">
-              <div class="sidebar-card-header">Ações</div>
-              <div class="sidebar-card-body" style="display: flex; flex-direction: column; gap: var(--space-2);">
-                <button class="btn btn-secondary btn-sm" id="btn-alterar-status" style="width: 100%;">Alterar status</button>
-                <button class="btn btn-secondary btn-sm" id="btn-alterar-responsavel" style="width: 100%;">Alterar responsável</button>
-                <button class="btn btn-secondary btn-sm" id="btn-alterar-prioridade" style="width: 100%;">Alterar prioridade</button>
-              </div>
-            </div>
-
-          </div><!-- /.demand-sidebar -->
-
-        </div><!-- /.demand-layout -->
-
-      </div><!-- /.app-body -->
     </main>
-  </div><!-- /.app-shell -->
-
-  <!-- Validações -->
+  </div>
+  <script src="../js/api.js"></script>
   <script src="../js/pages/demanda-detalhes.js"></script>
-
 </body>
 </html>

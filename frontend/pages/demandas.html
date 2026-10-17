@@ -124,6 +124,9 @@
           <input type="text" class="search-filter" id="filter-busca" placeholder="Buscar por título ou descrição…" aria-label="Busca textual">
         </div>
 
+        <p id="demandas-mensagem" role="status" aria-live="polite"></p>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-tentar-novamente">Atualizar listagem</button>
+
         <!-- Tabela de demandas -->
         <div class="table-wrap">
           <table class="demandas-table" id="demandas-table">
@@ -140,132 +143,12 @@
                 <th>Prazo</th>
               </tr>
             </thead>
-            <tbody>
-              <!-- Linha 1 — Em andamento / Alta / Defeito -->
-              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0231'">
-                <td class="id-cell">DEM-0231</td>
-                <td class="title-cell">
-                  <a href="demanda-detalhes.html?id=DEM-0231">Corrigir erro no filtro por responsável</a>
-                </td>
-                <td><span class="badge badge-tipo">Defeito</span></td>
-                <td><span class="badge badge-p-alta"><span class="dot"></span>Alta</span></td>
-                <td><span class="badge badge-andamento"><span class="dot"></span>Em andamento</span></td>
-                <td class="col-projeto">DemandTrack Web</td>
-                <td>Guilherme</td>
-                <td class="mono col-criacao">25/08/2026</td>
-                <td class="mono">15/09/2026</td>
-              </tr>
-
-              <!-- Linha 2 — Em revisão / Crítica / Tarefa -->
-              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0230'">
-                <td class="id-cell">DEM-0230</td>
-                <td class="title-cell">
-                  <a href="demanda-detalhes.html?id=DEM-0230">Implementar API de feriados nacionais</a>
-                </td>
-                <td><span class="badge badge-tipo">Tarefa</span></td>
-                <td><span class="badge badge-p-critica"><span class="dot"></span>Crítica</span></td>
-                <td><span class="badge badge-revisao"><span class="dot"></span>Em revisão</span></td>
-                <td class="col-projeto">DemandTrack API</td>
-                <td>Ana</td>
-                <td class="mono col-criacao">20/08/2026</td>
-                <td class="mono">02/09/2026</td>
-              </tr>
-
-              <!-- Linha 3 — Concluída / Média / Melhoria -->
-              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0219'">
-                <td class="id-cell">DEM-0219</td>
-                <td class="title-cell">
-                  <a href="demanda-detalhes.html?id=DEM-0219">Ajustar responsividade do dashboard</a>
-                </td>
-                <td><span class="badge badge-tipo">Melhoria</span></td>
-                <td><span class="badge badge-p-media"><span class="dot"></span>Média</span></td>
-                <td><span class="badge badge-concluida"><span class="dot"></span>Concluída</span></td>
-                <td class="col-projeto">DemandTrack Web</td>
-                <td>Pedro</td>
-                <td class="mono col-criacao">10/08/2026</td>
-                <td class="mono">28/08/2026</td>
-              </tr>
-
-              <!-- Linha 4 — Aberta / Baixa / Documentação -->
-              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0198'">
-                <td class="id-cell">DEM-0198</td>
-                <td class="title-cell">
-                  <a href="demanda-detalhes.html?id=DEM-0198">Documentar endpoints da API de demandas</a>
-                </td>
-                <td><span class="badge badge-tipo">Documentação</span></td>
-                <td><span class="badge badge-p-baixa"><span class="dot"></span>Baixa</span></td>
-                <td><span class="badge badge-aberta"><span class="dot"></span>Aberta</span></td>
-                <td class="col-projeto">DemandTrack API</td>
-                <td>—</td>
-                <td class="mono col-criacao">01/08/2026</td>
-                <td class="mono">—</td>
-              </tr>
-
-              <!-- Linha 5 — Em andamento / Crítica / Tarefa -->
-              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0225'">
-                <td class="id-cell">DEM-0225</td>
-                <td class="title-cell">
-                  <a href="demanda-detalhes.html?id=DEM-0225">Implementar autenticação JWT no backend</a>
-                </td>
-                <td><span class="badge badge-tipo">Tarefa</span></td>
-                <td><span class="badge badge-p-critica"><span class="dot"></span>Crítica</span></td>
-                <td><span class="badge badge-andamento"><span class="dot"></span>Em andamento</span></td>
-                <td class="col-projeto">DemandTrack API</td>
-                <td>Marcelo</td>
-                <td class="mono col-criacao">18/08/2026</td>
-                <td class="mono">05/09/2026</td>
-              </tr>
-
-              <!-- Linha 6 — Cancelada / Baixa / Tarefa -->
-              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0201'">
-                <td class="id-cell">DEM-0201</td>
-                <td class="title-cell">
-                  <a href="demanda-detalhes.html?id=DEM-0201">Tela de exportação de relatórios</a>
-                </td>
-                <td><span class="badge badge-tipo">Tarefa</span></td>
-                <td><span class="badge badge-p-baixa"><span class="dot"></span>Baixa</span></td>
-                <td><span class="badge badge-cancelada"><span class="dot"></span>Cancelada</span></td>
-                <td class="col-projeto">DemandTrack Web</td>
-                <td>—</td>
-                <td class="mono col-criacao">05/08/2026</td>
-                <td class="mono">—</td>
-              </tr>
-
-              <!-- Linha 7 — Aberta / Alta / Melhoria -->
-              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0233'">
-                <td class="id-cell">DEM-0233</td>
-                <td class="title-cell">
-                  <a href="demanda-detalhes.html?id=DEM-0233">Adicionar validação de prazo com API de feriados</a>
-                </td>
-                <td><span class="badge badge-tipo">Melhoria</span></td>
-                <td><span class="badge badge-p-alta"><span class="dot"></span>Alta</span></td>
-                <td><span class="badge badge-aberta"><span class="dot"></span>Aberta</span></td>
-                <td class="col-projeto">DemandTrack Web</td>
-                <td>Guilherme</td>
-                <td class="mono col-criacao">29/08/2026</td>
-                <td class="mono">20/09/2026</td>
-              </tr>
-
-              <!-- Linha 8 — Em revisão / Média / Defeito -->
-              <tr onclick="window.location='demanda-detalhes.html?id=DEM-0228'">
-                <td class="id-cell">DEM-0228</td>
-                <td class="title-cell">
-                  <a href="demanda-detalhes.html?id=DEM-0228">Corrigir badge de cancelada sem riscado</a>
-                </td>
-                <td><span class="badge badge-tipo">Defeito</span></td>
-                <td><span class="badge badge-p-media"><span class="dot"></span>Média</span></td>
-                <td><span class="badge badge-revisao"><span class="dot"></span>Em revisão</span></td>
-                <td class="col-projeto">DemandTrack Web</td>
-                <td>Ana</td>
-                <td class="mono col-criacao">22/08/2026</td>
-                <td class="mono">10/09/2026</td>
-              </tr>
-            </tbody>
+            <tbody><tr><td colspan="9" class="state-msg">Carregando demandas…</td></tr></tbody>
           </table>
 
           <!-- Rodapé da tabela — contagem e ordenação -->
           <div class="table-footer">
-            <span class="results-count">8 demandas encontradas</span>
+            <span class="results-count">Carregando…</span>
             <div class="sort-controls">
               <label for="sort-by">Ordenar por</label>
               <select id="sort-by">
@@ -275,7 +158,8 @@
                 <option value="prioridade-asc">Prioridade (menor)</option>
                 <option value="prazo-asc">Prazo (próximo)</option>
                 <option value="prazo-desc">Prazo (distante)</option>
-                <option value="status">Status</option>
+                <option value="status-asc">Status (A–Z)</option>
+                <option value="status-desc">Status (Z–A)</option>
               </select>
             </div>
           </div>
@@ -286,6 +170,7 @@
   </div><!-- /.app-shell -->
 
   <!-- Validações -->
+  <script src="../js/api.js"></script>
   <script src="../js/pages/demandas.js"></script>
 
 </body>
