@@ -45,62 +45,40 @@ O projeto consiste no desenvolvimento de um Sistema de Acompanhamento de Demanda
 - GitHub
 - GitHub Projects
 
-## Como executar
+## API de demandas e comentários (Reunião 4)
 
-### Pré-requisitos
+O backend usa **Node.js 24 LTS**, TypeScript e Express. A versão está indicada em
+`.nvmrc` e em `backend/package.json`. Instale a versão 24.x pelo
+[site oficial do Node.js](https://nodejs.org/en/download/) ou use `nvm install 24`
+e `nvm use 24`, caso já tenha um gerenciador de versões.
 
-- [Node.js](https://nodejs.org/) — versão LTS (22.x ou superior)
-- npm (incluso com o Node.js)
+### Instalação e execução
 
-### Backend
-
-1. Acesse a pasta do backend:
+Na raiz do repositório:
 
 ```bash
 cd backend
-```
-
-2. Instale as dependências:
-
-```bash
-npm install
-```
-
-3. Configure as variáveis de ambiente:
-
-```bash
-cp .env.example .env
-```
-
-O arquivo `.env` já vem com as configurações padrão (porta 3000, ambiente development). Ajuste se necessário.
-
-4. Inicie o servidor em modo de desenvolvimento:
-
-```bash
+npm ci
 npm run dev
 ```
 
-5. Verifique se o servidor está funcionando acessando no navegador ou via terminal:
+O arquivo `.env` é opcional por enquanto: sem ele, o servidor usa a porta `3000`.
+Para personalizar a porta e o ambiente, copie `backend/.env.example` para
+`backend/.env`. No PowerShell, dentro de `backend`:
 
+```powershell
+Copy-Item .env.example .env
 ```
-http://localhost:3000
+
+Para compilar e executar o JavaScript gerado:
+
+```bash
+npm run build
+npm start
 ```
 
-### Scripts disponíveis (backend)
+Para executar os testes HTTP automatizados, incluindo respostas de erro:
 
-| Comando | Descrição |
-|---------|-----------|
-| `npm run dev` | Inicia o servidor com hot-reload (desenvolvimento) |
-| `npm run build` | Compila o TypeScript para a pasta `dist/` |
-| `npm start` | Executa o servidor a partir do build compilado |
-
-### Endpoints disponíveis (backend)
-
-| Método | Rota | Descrição |
-|--------|------|-----------|
-| GET | `/api/health` | Verificação do estado do servidor |
-| GET | `/api/dashboard` | Dados da tela de dashboard: resumo, distribuição por status e tipo, demandas recentes e demandas que exigem atenção |
-
-> A tela de dashboard (`frontend/pages/dashboard.html`) carrega seus dados de `http://localhost:3000/api/dashboard`. Para ela exibir as informações, o backend precisa estar em execução (`npm run dev`).
-
-Projeto acadêmico desenvolvido para a disciplina Projeto Integrador II — PUC-Campinas — 2026.
+```bash
+npm test
+```
