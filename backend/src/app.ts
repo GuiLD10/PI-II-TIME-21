@@ -1,5 +1,6 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
+import dashboardRoutes from './routes/dashboard.routes';
 
 const app = express();
 
@@ -25,5 +26,8 @@ app.get('/api/health', (_req: Request, res: Response) => {
     uptime: process.uptime(),
   });
 });
+
+// Rotas da API
+app.use('/api/dashboard', dashboardRoutes);
 
 export default app;

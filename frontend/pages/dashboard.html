@@ -1,0 +1,178 @@
+<!--
+  dashboard.html — Dashboard
+  Visão geral das demandas: indicadores (cards de estatística), distribuição
+  por status e por tipo, demandas recentes e demandas que exigem atenção.
+  Os dados são carregados da API (GET /api/dashboard) por dashboard.js.
+  Autor: Marcelo França Michelino de Oliveira
+-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — DemandTrack</title>
+  <meta name="description" content="Visão geral das demandas de desenvolvimento">
+
+  <!-- Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/dashboard.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       APP SHELL — Sidebar + Área principal
+       ============================================================ -->
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="app-sidebar">
+      <div class="logo"><span class="dot"></span>DemandTrack</div>
+      <a href="dashboard.html" class="nav-item active">
+        <span class="ic"></span>Dashboard
+      </a>
+      <a href="demandas.html" class="nav-item">
+        <span class="ic"></span>Demandas
+      </a>
+      <a href="projetos.html" class="nav-item">
+        <span class="ic"></span>Projetos
+      </a>
+    </aside>
+
+    <!-- Área principal -->
+    <main class="app-main">
+
+      <!-- Topbar -->
+      <div class="app-topbar">
+        <input type="text" class="search-input" id="global-search" placeholder="Buscar por título ou descrição…">
+        <div class="user">
+          <div class="avatar">GH</div>
+          Guilherme
+        </div>
+      </div>
+
+      <!-- Conteúdo da página -->
+      <div class="app-body">
+
+        <!-- Cabeçalho: título + ação principal -->
+        <div class="page-header">
+          <div>
+            <h1>Dashboard</h1>
+            <p class="subtitle">Visão geral das demandas de desenvolvimento dos projetos.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-nova-demanda">+ Nova demanda</button>
+        </div>
+
+        <!-- Aviso de falha ao carregar os dados da API -->
+        <div class="dashboard-erro" id="dashboard-erro" role="alert" hidden>
+          <span>Não foi possível carregar os dados do dashboard. Verifique se o servidor está em execução.</span>
+          <button class="btn btn-secondary btn-sm" id="btn-tentar-novamente">Tentar novamente</button>
+        </div>
+
+        <!-- Indicadores -->
+        <section class="card-grid stats-grid" aria-label="Indicadores gerais">
+          <div class="card stat-card accent">
+            <div class="stat-label">Total de demandas</div>
+            <div class="stat-value" id="stat-total">—</div>
+          </div>
+          <div class="card stat-card stat-andamento">
+            <div class="stat-label">Em andamento</div>
+            <div class="stat-value" id="stat-andamento">—</div>
+          </div>
+          <div class="card stat-card stat-revisao">
+            <div class="stat-label">Em revisão</div>
+            <div class="stat-value" id="stat-revisao">—</div>
+          </div>
+          <div class="card stat-card stat-concluida">
+            <div class="stat-label">Concluídas</div>
+            <div class="stat-value" id="stat-concluida">—</div>
+          </div>
+          <div class="card stat-card stat-critica">
+            <div class="stat-label">Críticas em aberto</div>
+            <div class="stat-value" id="stat-criticas">—</div>
+          </div>
+        </section>
+
+        <!-- Distribuição por status e por tipo -->
+        <div class="dash-grid">
+
+          <!-- Demandas por status -->
+          <section class="panel" aria-labelledby="titulo-status">
+            <div class="panel-header">
+              <h2 id="titulo-status">Demandas por status</h2>
+              <span class="count" id="count-status">—</span>
+            </div>
+            <div class="panel-body">
+              <ul class="bar-list" id="lista-status">
+                <li class="state-msg">Carregando…</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Demandas por tipo -->
+          <section class="panel" aria-labelledby="titulo-tipo">
+            <div class="panel-header">
+              <h2 id="titulo-tipo">Demandas por tipo</h2>
+              <span class="count" id="count-tipo">—</span>
+            </div>
+            <div class="panel-body">
+              <ul class="bar-list" id="lista-tipo">
+                <li class="state-msg">Carregando…</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <!-- Demandas recentes + Atenção -->
+        <div class="dash-grid dash-grid-main">
+
+          <!-- Demandas recentes -->
+          <section class="panel" aria-labelledby="titulo-recentes">
+            <div class="panel-header">
+              <h2 id="titulo-recentes">Demandas recentes</h2>
+              <a href="demandas.html" class="panel-link">Ver todas →</a>
+            </div>
+            <table class="dashboard-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Título</th>
+                  <th>Prioridade</th>
+                  <th>Status</th>
+                  <th class="col-responsavel">Responsável</th>
+                  <th class="col-prazo">Prazo</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-recentes">
+                <tr>
+                  <td colspan="6" class="state-msg">Carregando…</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <!-- Demandas que exigem atenção -->
+          <section class="panel" aria-labelledby="titulo-atencao">
+            <div class="panel-header">
+              <h2 id="titulo-atencao">Exigem atenção</h2>
+              <span class="count" id="count-atencao">—</span>
+            </div>
+            <ul class="attention-list" id="lista-atencao">
+              <li class="state-msg">Carregando…</li>
+            </ul>
+          </section>
+        </div>
+
+      </div><!-- /.app-body -->
+    </main>
+  </div><!-- /.app-shell -->
+
+  <script src="../js/pages/dashboard.js"></script>
+
+</body>
+</html>
