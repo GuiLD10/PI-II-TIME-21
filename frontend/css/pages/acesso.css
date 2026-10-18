@@ -1,0 +1,249 @@
+/*
+ * acesso.css — Estilos usados no login e na recuperação de senha.
+ * Autor: Bruno Arias Alves Cruz
+ * As variáveis var(--...) vêm do style.css e mantêm o padrão do projeto.
+ */
+
+/* Centraliza a marca e o formulário, com espaço para o fundo aparecer. */
+.pagina-acesso {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) var(--space-5);
+
+  /* Luz radial: cria um brilho azul no topo, que desaparece em direção às bordas.
+     O mesmo fundo aparece no login e na recuperação, pois ambos usam esta classe. */
+  background-color: var(--color-bg);
+  background-image: radial-gradient(ellipse 80% 75% at 50% 0%, #b6ccf8b3 0%, #e9effb88 45%, transparent 80%);
+  background-repeat: no-repeat;
+}
+
+/* Limita a largura do conjunto para ele não ficar esticado no computador. */
+.acesso-container {
+  width: 100%;
+  max-width: 440px;
+}
+
+/* A marca fica dentro do cartão; a linha abaixo separa a identidade do formulário. */
+.acesso-marca {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* As iniciais formam um símbolo simples, sem precisar carregar uma imagem. */
+.acesso-simbolo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--color-primary-500), var(--color-primary-700));
+  color: var(--color-white);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.acesso-logo {
+  color: var(--color-primary-700);
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.acesso-marca p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+/* O azul claro no topo, os cantos arredondados e a sombra destacam o cartão.
+   O degradê termina em branco para manter a leitura dos campos confortável. */
+.acesso-card {
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-primary-500);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--color-primary-50), var(--color-white) 190px);
+  box-shadow: 0 24px 60px rgba(18, 60, 140, 0.14), 0 4px 12px rgba(16, 32, 58, 0.05);
+}
+
+/* O cabeçalho centralizado cria um ponto de destaque antes dos campos. */
+.acesso-cabecalho {
+  margin-bottom: var(--space-5);
+  text-align: center;
+}
+
+.acesso-card h1 {
+  font-size: var(--text-xl);
+  line-height: 1.25;
+}
+
+.acesso-descricao {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* Os nomes dos campos ficam legíveis, sem todas as letras em maiúsculas. */
+.acesso-card .field {
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.acesso-card .field label {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.acesso-card .field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  font-size: var(--text-base);
+  background: var(--color-bg);
+  border-color: var(--color-border);
+  border-radius: 10px;
+}
+
+/* Quando o campo está selecionado, o fundo branco reforça o foco azul existente. */
+.acesso-card .field input:focus {
+  background: var(--color-white);
+  border-color: var(--color-primary-500);
+}
+
+.acesso-card .mensagem-erro {
+  margin: 0;
+}
+
+/* Esconde avisos vazios para não deixar buracos entre os campos. */
+.acesso-card .mensagem-erro:empty {
+  display: none;
+}
+
+/* O botão Mostrar fica dentro da área do campo de senha. */
+.campo-senha {
+  position: relative;
+}
+
+/* Esse espaço impede que a senha digitada fique embaixo do botão. */
+.acesso-card .campo-senha input {
+  padding-right: 92px;
+}
+
+.botao-senha {
+  position: absolute;
+  top: 50%;
+  right: var(--space-1);
+  transform: translateY(-50%);
+  min-width: 78px;
+  min-height: 40px;
+  padding: var(--space-2);
+  border: 0;
+  background: transparent;
+}
+
+/* Mantém o botão no lugar mesmo quando está sendo pressionado. */
+.botao-senha:active {
+  transform: translateY(-50%);
+}
+
+.opcoes-login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  font-size: var(--text-xs);
+}
+
+.lembrar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  min-height: 36px;
+}
+
+.lembrar input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-primary-500);
+}
+
+.opcoes-login a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-weight: 500;
+}
+
+.botao-acesso {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 10px;
+  font-size: var(--text-base);
+  background: linear-gradient(135deg, var(--color-primary-500), var(--color-primary-600));
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+  transition: box-shadow 0.15s ease;
+}
+
+/* Reforça a ação principal ao passar o mouse sobre o botão. */
+.botao-acesso:hover {
+  background: linear-gradient(135deg, var(--color-primary-600), var(--color-primary-700));
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+}
+
+/* A seta é apenas decorativa; o texto continua identificando a ação. */
+.botao-acesso span {
+  font-size: var(--text-md);
+}
+
+/* Respeita a preferência de quem desativa animações no sistema. */
+@media (prefers-reduced-motion: reduce) {
+  .botao-acesso {
+    transition: none;
+  }
+}
+
+.mensagem-sucesso {
+  color: var(--color-primary-700);
+  font-size: var(--text-sm);
+}
+
+/* Não ocupa espaço enquanto não houver uma mensagem para mostrar. */
+.mensagem-sucesso:empty {
+  display: none;
+}
+
+.link-voltar {
+  display: block;
+  margin-top: var(--space-4);
+  text-align: center;
+  font-size: var(--text-sm);
+}
+
+/* Reduz o espaço interno para o formulário caber melhor no celular. */
+@media (max-width: 420px) {
+  .pagina-acesso {
+    padding: var(--space-5);
+  }
+
+  .acesso-card {
+    padding: var(--space-5);
+  }
+
+  .acesso-card h1 {
+    font-size: var(--text-lg);
+  }
+}

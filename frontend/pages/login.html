@@ -1,6 +1,5 @@
 <!--
-  login.html — Login
-  Tela inicial de acesso ao sistema de demandas.
+  login.html — Tela de acesso ao DemandTrack.
   Autor: Bruno Arias Alves Cruz
 -->
 <!DOCTYPE html>
@@ -9,139 +8,72 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - DemandTrack</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, sans-serif;
 
-      background: #f6f8fb;
-      color: #10203a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .login-card {
-      width: 100%;
-      max-width: 380px;
-      background: #ffffff;
-      border: 1px solid #dce3ed;
-      border-radius: 10px;
-      padding: 32px;
-      box-shadow: 0 4px 16px rgba(16, 32, 58, 0.08);
-    }
-    .logo {
-      margin-bottom: 24px;
-      font-size: 22px;
-      font-weight: bold;
-      color: #123c8c;
-      text-align: center;
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 24px;
-      text-align: center;
-    }
-    p {
-      margin: 0 0 24px;
-      color: #56698a;
-      text-align: center;
-      font-size: 14px;
-    }
-    label {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 14px;
-      font-weight: bold;
-    }
-    input {
-      width: 100%;
-      margin-bottom: 8px;
-      padding: 12px;
-      border: 1px solid #b9c6d9;
-      border-radius: 6px;
-      font-size: 14px;
-    }
-    /* Bruno Arias Alves Cruz */
-    .mensagem-erro {
-      min-height: 16px;
-      margin: 0 0 8px;
-      color: #dc2626;
-      font-size: 12px;
-    }
-    .botao {
-      display: block;
-      width: 100%;
-      padding: 12px;
-      background: #2563eb;
-      color: #ffffff;
-      border: 0;
-      border-radius: 6px;
-      text-align: center;
-      text-decoration: none;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .opcoes-login {
-      margin: -4px 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .lembrar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 0;
-      color: #56698a;
-      font-size: 12px;
-      font-weight: normal;
-    }
-    .lembrar input {
-      width: 12px;
-      height: 12px;
-      margin: 0;
-      padding: 0;
-      accent-color: #2563eb;
-    }
-    /* Bruno Arias Alves Cruz */
-    .link-senha {
-      color: #123c8c;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: bold;
-    }
-  </style>
+  <!-- Mesmas fontes das outras páginas do projeto. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Primeiro o estilo geral, depois os componentes e os ajustes destas telas. -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/acesso.css">
 </head>
-<body>
-  <main class="login-card">
-    <div class="logo">DemandTrack</div>
-    <h1>Entrar no sistema</h1>
-    <p>Tela inicial de acesso ao sistema de demandas.</p>
-    <!-- Bruno Arias Alves Cruz -->
-    <form id="form-login" action="demandas.html" novalidate>
-      <label for="email">E-mail</label>
-      <input type="email" id="email" placeholder="Digite seu e-mail">
-      <p class="mensagem-erro" id="erro-email"></p>
-      <label for="senha">Senha</label>
-      <input type="password" id="senha" placeholder="Digite sua senha">
-      <p class="mensagem-erro" id="erro-senha"></p>
-      <div class="opcoes-login">
-        <label class="lembrar">
-          <input type="checkbox">
-          Lembrar de mim
-        </label>
-        <a class="link-senha" href="esqueceu-senha.html">Esqueceu a senha?</a>
+<body class="pagina-acesso">
+  <div class="acesso-container">
+    <main class="card acesso-card" aria-labelledby="titulo-acesso">
+      <!-- A marca dentro do cartão deixa o acesso com uma identidade única. -->
+      <div class="acesso-marca">
+        <span class="acesso-simbolo" aria-hidden="true">DT</span>
+        <div>
+          <div class="acesso-logo">DemandTrack</div>
+          <p>Gestão de demandas</p>
+        </div>
       </div>
-      <button class="botao" type="submit">Entrar</button>
-    </form>
-  </main>
-  <!-- Validações -->
+
+      <header class="acesso-cabecalho">
+        <h1 id="titulo-acesso">Bem-vindo de volta</h1>
+        <p class="acesso-descricao">Entre para acompanhar as demandas da sua equipe.</p>
+      </header>
+
+      <!-- novalidate permite que o JavaScript apresente os avisos em português. -->
+      <form id="form-login" action="demandas.html" novalidate>
+        <div class="field">
+          <label for="email">E-mail</label>
+          <!-- autocomplete ajuda o navegador a preencher o e-mail do usuário. -->
+          <input type="email" id="email" placeholder="Digite seu e-mail"
+            autocomplete="username" required aria-describedby="erro-email">
+          <!-- aria-live anuncia a mensagem para quem usa leitor de tela. -->
+          <p class="error-msg mensagem-erro" id="erro-email" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="senha">Senha</label>
+          <div class="campo-senha">
+            <input type="password" id="senha" placeholder="Digite sua senha"
+              autocomplete="current-password" required minlength="6" aria-describedby="erro-senha">
+            <!-- type="button" impede que mostrar a senha envie o formulário. -->
+            <button class="btn btn-secondary botao-senha" id="mostrar-senha"
+              type="button" aria-controls="senha" aria-pressed="false">Mostrar</button>
+          </div>
+          <p class="error-msg mensagem-erro" id="erro-senha" aria-live="polite"></p>
+        </div>
+
+        <div class="opcoes-login">
+          <!-- A opção de manter a sessão será integrada na etapa de autenticação. -->
+          <label class="lembrar">
+            <input type="checkbox" id="lembrar">
+            Lembrar de mim
+          </label>
+          <a href="esqueceu-senha.html">Esqueceu a senha?</a>
+        </div>
+        <!-- A seta complementa o visual; aria-hidden evita sua leitura como texto. -->
+        <button class="btn btn-primary botao-acesso" type="submit">
+          Entrar <span aria-hidden="true">→</span>
+        </button>
+      </form>
+    </main>
+  </div>
   <script src="../js/pages/login.js"></script>
 </body>
 </html>
