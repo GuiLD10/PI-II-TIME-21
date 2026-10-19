@@ -67,13 +67,17 @@
           </label>
           <a href="esqueceu-senha.html">Esqueceu a senha?</a>
         </div>
-        <!-- A seta complementa o visual; aria-hidden evita sua leitura como texto. -->
-        <button class="btn btn-primary botao-acesso" type="submit">
-          Entrar <span aria-hidden="true">→</span>
+        <!-- Erros da API, como senha incorreta, são mostrados abaixo do formulário. -->
+        <p class="mensagem-erro erro-login" id="erro-login" role="alert"></p>
+        <!-- O texto muda durante a requisição; a seta é somente decorativa. -->
+        <button class="btn btn-primary botao-acesso" id="btn-entrar" type="submit">
+          <span id="texto-entrar">Entrar</span> <span aria-hidden="true">→</span>
         </button>
       </form>
     </main>
   </div>
+  <!-- Reutiliza a comunicação com a API já usada nas outras telas. -->
+  <script src="../js/api.js"></script>
   <script src="../js/pages/login.js"></script>
 </body>
 </html>
