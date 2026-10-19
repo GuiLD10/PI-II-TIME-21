@@ -129,6 +129,16 @@
   display: none;
 }
 
+/* Mostra o erro do login perto do botão, sem mudar o espaço dos campos. */
+.acesso-card .erro-login {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
 /* O botão Mostrar fica dentro da área do campo de senha. */
 .campo-senha {
   position: relative;
@@ -205,7 +215,7 @@
 }
 
 /* A seta é apenas decorativa; o texto continua identificando a ação. */
-.botao-acesso span {
+.botao-acesso span[aria-hidden="true"] {
   font-size: var(--text-md);
 }
 

@@ -21,7 +21,7 @@ const demandasBase: Omit<Demanda, "descricao" | "projetoId" | "responsavelId" | 
     prioridade: 'critica',
     status: 'revisao',
     projeto: 'DemandTrack API',
-    responsavel: 'Ana',
+    responsavel: 'Mateus',
     criacao: '2026-08-20',
     prazo: '2026-09-02',
   },
@@ -32,7 +32,7 @@ const demandasBase: Omit<Demanda, "descricao" | "projetoId" | "responsavelId" | 
     prioridade: 'media',
     status: 'concluida',
     projeto: 'DemandTrack Web',
-    responsavel: 'Pedro',
+    responsavel: 'Marcelo',
     criacao: '2026-08-10',
     prazo: '2026-08-28',
   },
@@ -87,17 +87,31 @@ const demandasBase: Omit<Demanda, "descricao" | "projetoId" | "responsavelId" | 
     prioridade: 'media',
     status: 'revisao',
     projeto: 'DemandTrack Web',
-    responsavel: 'Ana',
+    responsavel: 'Mateus',
     criacao: '2026-08-22',
     prazo: '2026-09-10',
   },
 ];
 
+// Bruno Arias Alves Cruz — e-mails de exemplo para demonstrar os três perfis no login.
+// Guilherme, Mateus e Marcelo representam a equipe; a última conta serve só à demonstração.
+// Esta lista contém somente os dados que podem aparecer nas respostas da API.
 export const usuarios: Usuario[] = [
-  { id: 'USR-001', nome: 'Guilherme', perfil: 'Administrador', projetoIds: ['demandtrack-web', 'demandtrack-api'] },
-  { id: 'USR-002', nome: 'Ana', perfil: 'Líder de Projeto', projetoIds: ['demandtrack-web', 'demandtrack-api'] },
-  { id: 'USR-003', nome: 'Pedro', perfil: 'Membro da Equipe', projetoIds: ['demandtrack-web'] },
-  { id: 'USR-004', nome: 'Marcelo', perfil: 'Membro da Equipe', projetoIds: ['demandtrack-api'] },
+  { id: 'USR-001', nome: 'Guilherme', email: 'guilherme@demandtrack.com', perfil: 'Administrador', projetoIds: ['demandtrack-web', 'demandtrack-api'] },
+  { id: 'USR-002', nome: 'Mateus', email: 'mateus@demandtrack.com', perfil: 'Líder de Projeto', projetoIds: ['demandtrack-web', 'demandtrack-api'] },
+  { id: 'USR-004', nome: 'Marcelo', email: 'marcelo@demandtrack.com', perfil: 'Membro da Equipe', projetoIds: ['demandtrack-web', 'demandtrack-api'] },
+  // Conta de demonstração solicitada por Bruno para testar pela tela de login.
+  { id: 'USR-005', nome: 'Usuário de Teste', email: 'teste@gmail.com', perfil: 'Membro da Equipe', projetoIds: ['demandtrack-web'] },
+];
+
+// Bruno Arias Alves Cruz — senhas fictícias para os testes da Reunião 4.
+// Elas ficam separadas dos dados públicos para não aparecerem em usuários ou comentários.
+// A comparação direta serve apenas para esta demonstração em memória, não para produção.
+export const credenciaisTeste = [
+  { usuarioId: 'USR-001', senha: '123456' },
+  { usuarioId: 'USR-002', senha: '123456' },
+  { usuarioId: 'USR-004', senha: '123456' },
+  { usuarioId: 'USR-005', senha: '123456' },
 ];
 
 export const projetos: Projeto[] = [
