@@ -130,3 +130,68 @@ Esta é a conferência inicial de credenciais exigida nesta etapa: não cria ses
 token ou bloqueio das outras rotas. O campo “Lembrar de mim” e o envio de e-mails
 de recuperação continuam pendentes. A comparação direta das senhas fictícias é
 apenas para os testes em memória; não deve ser usada com senhas reais.
+
+### Cadastro de demandas e projetos — Reunião 4
+
+Responsável: Mateus Giroto Mergulhão.
+
+Os dados ficam em memória, na mesma base usada pelo dashboard e pela listagem:
+uma demanda cadastrada aparece em `GET /demandas` e no dashboard até o servidor
+ser reiniciado.
+
+| Método | Rota | Resultado |
+|---|---|---|
+| GET | `/projetos` | `200` com `{ dados: [...], total: 2 }` |
+| POST | `/demandas` | `201` com `{ dados: demanda }` ou `400` com `{ erro: "mensagem" }` |
+
+As mesmas rotas também atendem em `/api/projetos` e `/api/demandas`.
+Não existe rota `DELETE`: a exclusão física não é permitida e o cancelamento de
+demandas será tratado em etapa posterior.
+
+Campos do corpo JSON de `POST /demandas`:
+
+| Campo | Obrigatório | Regra |
+|---|---|---|
+| `titulo` | Sim | Texto não vazio, até 150 caracteres |
+| `descricao` | Sim | Texto não vazio, até 2000 caracteres |
+| `tipo` | Sim | `Tarefa`, `Defeito`, `Melhoria` ou `Documentação` |
+| `prioridade` | Sim | `Crítica`, `Alta`, `Média` ou `Baixa` |
+| `projeto` | Sim | Projeto existente, pelo id (`demandtrack-web`) ou pelo nome (`DemandTrack Web`) |
+| `responsavel` | Não | Pode ficar ausente ou em branco; se informado, deve ser um usuário existente (id ou nome) |
+| `prazo` | Não | Formato `AAAA-MM-DD`, com data existente |
+| `criadorId` | Não | Se informado, deve ser um usuário existente; sem login, o padrão é `USR-002` |
+
+Tipo e prioridade aceitam maiúsculas e minúsculas e com ou sem acento
+(`Documentação` e `documentacao` são equivalentes).
+
+O servidor define sozinho o `id` (próximo número livre, como `DEM-0234`), o
+`status` (sempre `aberta`), a data de criação e a data da última atualização
+(a data de hoje, no fuso de São Paulo). Se `id`, `status`, `criacao` ou
+`atualizacao` forem enviados na requisição, são ignorados.
+
+Exemplo de corpo JSON para `POST /demandas`:
+
+```json
+{
+  "titulo": "Criar tela de relatórios",
+  "descricao": "Tela com resumo mensal das demandas.",
+  "tipo": "Tarefa",
+  "prioridade": "Alta",
+  "projeto": "demandtrack-web",
+  "responsavel": "Marcelo",
+  "prazo": "2026-12-15"
+}
+```
+
+Exemplo de erro (`400`) para um tipo inválido:
+
+```json
+{ "erro": "Tipo inválido. Use Tarefa, Defeito, Melhoria ou Documentação." }
+```
+
+Os cenários de demonstração, válidos e de erro, estão em
+`backend/requisicoes/cadastro-demanda.http`. Os testes automáticos estão em
+`backend/tests/demandas-cadastro.test.cjs` e rodam com `npm test`, dentro de `backend`.
+
+Nesta etapa a tela de cadastro ainda não chama a API, e a edição de demandas
+fica para as próximas etapas.
