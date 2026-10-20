@@ -219,7 +219,7 @@ test('demanda cadastrada pelo POST /demandas aparece no dashboard', async () => 
       tipo: 'Defeito',
       prioridade: 'Crítica',
       projeto: 'demandtrack-web',
-      prazo: '2099-12-31',
+      prazo: antes.hoje, // vence hoje: sempre entra nos próximos prazos
     }),
   });
   assert.equal(cadastro.status, 201);

@@ -2,6 +2,15 @@
 import { Demanda } from "../types/demanda";
 import { Comentario, Projeto, Usuario } from "../types/dados";
 
+// Marcelo França Michelino de Oliveira — data relativa a hoje (AAAA-MM-DD, fuso de São Paulo),
+// para as demandas de exemplo do dashboard sempre terem prazos pela frente.
+function diasAPartirDeHoje(dias: number): string {
+  const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  const data = new Date(hoje + 'T12:00:00Z');
+  data.setUTCDate(data.getUTCDate() + dias);
+  return data.toISOString().slice(0, 10);
+}
+
 const demandasBase: Omit<Demanda, "descricao" | "projetoId" | "responsavelId" | "criadorId" | "atualizacao">[] = [
   {
     id: 'DEM-0231',
@@ -91,6 +100,63 @@ const demandasBase: Omit<Demanda, "descricao" | "projetoId" | "responsavelId" | 
     criacao: '2026-08-22',
     prazo: '2026-09-10',
   },
+  // Marcelo França Michelino de Oliveira — demandas com prazo pela frente para o painel
+  // "Próximos prazos" do dashboard. As datas acompanham o dia atual (veja diasAPartirDeHoje).
+  {
+    id: 'DEM-0234',
+    titulo: 'Revisar layout da tela de login',
+    tipo: 'melhoria',
+    prioridade: 'media',
+    status: 'andamento',
+    projeto: 'DemandTrack Web',
+    responsavel: 'Marcelo',
+    criacao: diasAPartirDeHoje(-6),
+    prazo: diasAPartirDeHoje(1),
+  },
+  {
+    id: 'DEM-0235',
+    titulo: 'Criar índices na tabela de demandas',
+    tipo: 'tarefa',
+    prioridade: 'alta',
+    status: 'aberta',
+    projeto: 'DemandTrack API',
+    responsavel: 'Guilherme',
+    criacao: diasAPartirDeHoje(-3),
+    prazo: diasAPartirDeHoje(4),
+  },
+  {
+    id: 'DEM-0236',
+    titulo: 'Corrigir colunas cortadas da tabela no celular',
+    tipo: 'defeito',
+    prioridade: 'critica',
+    status: 'andamento',
+    projeto: 'DemandTrack Web',
+    responsavel: 'Mateus',
+    criacao: diasAPartirDeHoje(-2),
+    prazo: diasAPartirDeHoje(6),
+  },
+  {
+    id: 'DEM-0237',
+    titulo: 'Criar tela de listagem de projetos',
+    tipo: 'tarefa',
+    prioridade: 'media',
+    status: 'aberta',
+    projeto: 'DemandTrack Web',
+    responsavel: 'Guilherme',
+    criacao: diasAPartirDeHoje(-1),
+    prazo: diasAPartirDeHoje(12),
+  },
+  {
+    id: 'DEM-0238',
+    titulo: 'Documentar rota de login',
+    tipo: 'documentacao',
+    prioridade: 'baixa',
+    status: 'aberta',
+    projeto: 'DemandTrack API',
+    responsavel: null,
+    criacao: diasAPartirDeHoje(-1),
+    prazo: diasAPartirDeHoje(22),
+  },
 ];
 
 // Bruno Arias Alves Cruz — e-mails de exemplo para demonstrar os três perfis no login.
@@ -128,6 +194,11 @@ const descricoes: Record<string, string> = {
   'DEM-0201': 'Permitir a exportação de relatórios em CSV. Atividade cancelada após revisão do escopo.',
   'DEM-0233': 'Validar o prazo de finalização considerando dias úteis e feriados nacionais.',
   'DEM-0228': 'Ajustar o estilo visual do status cancelada na tabela e nos detalhes.',
+  'DEM-0234': 'Ajustar espaçamentos e contraste dos campos e botões da tela de login.',
+  'DEM-0235': 'Criar índices para as colunas usadas nos filtros da listagem de demandas.',
+  'DEM-0236': 'Em telas pequenas, as últimas colunas da tabela de demandas ficam cortadas.',
+  'DEM-0237': 'Criar a tela de projetos que o menu lateral já referencia.',
+  'DEM-0238': 'Descrever o corpo, as respostas e os erros da rota POST /login.',
 };
 
 // IDs mantêm os vínculos; os nomes são preservados para compatibilidade com o dashboard.
