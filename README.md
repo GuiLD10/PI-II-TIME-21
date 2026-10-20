@@ -213,6 +213,21 @@ prazos são comparados com a data de hoje no fuso de São Paulo.
 | `porProjeto` | Em aberto, atrasadas, concluídas e percentual concluído de cada projeto (sem contar as canceladas) |
 | `porStatus` / `porTipo` | Quantidade e percentual de cada status e de cada tipo (inclusive os que estão zerados) |
 
+Cada bloco também tem a sua própria rota, que devolve `hoje` e o campo pedido:
+
+| Rota | Campo devolvido |
+|---|---|
+| `GET /api/dashboard/resumo` | `resumo` |
+| `GET /api/dashboard/status` | `porStatus` |
+| `GET /api/dashboard/tipos` | `porTipo` |
+| `GET /api/dashboard/responsaveis` | `porResponsavel` |
+| `GET /api/dashboard/projetos` | `porProjeto` |
+| `GET /api/dashboard/prazos` | `proximosPrazos` |
+| `GET /api/dashboard/atencao` | `atencao` |
+
+Os exemplos para testar no VS Code (extensão REST Client) estão em
+`backend/requisicoes/dashboard.http`.
+
 Demandas em aberto são as que não foram concluídas nem canceladas, e atrasadas
 são as em aberto com prazo antes de hoje. Em `atencao` e `proximosPrazos`, cada
 demanda traz `diasParaPrazo` (negativo quando atrasada, `0` quando vence hoje e

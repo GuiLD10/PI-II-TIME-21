@@ -1,0 +1,52 @@
+### Autor: Marcelo França Michelino de Oliveira
+### Rotas da tela de dashboard.
+### Use com a extensão REST Client do VS Code, com o servidor rodando (npm run dev, dentro de backend).
+### Clique em "Send Request" acima de cada requisição.
+
+@host = http://localhost:3000
+
+### 1. Dashboard completo (200) — é o que a tela dashboard.html usa
+GET {{host}}/api/dashboard
+
+### 2. Resumo: total, em aberto, em andamento, em revisão, concluídas, críticas, atrasadas e que vencem em 7 dias (200)
+GET {{host}}/api/dashboard/resumo
+
+### 3. Quantidade e percentual por status (200)
+GET {{host}}/api/dashboard/status
+
+### 4. Quantidade e percentual por tipo (200)
+GET {{host}}/api/dashboard/tipos
+
+### 5. Carga por responsável: em aberto e atrasadas de cada pessoa (200)
+GET {{host}}/api/dashboard/responsaveis
+
+### 6. Situação de cada projeto (200)
+GET {{host}}/api/dashboard/projetos
+
+### 7. Os 5 próximos prazos que ainda não venceram (200)
+GET {{host}}/api/dashboard/prazos
+
+### 8. Demandas que pedem atenção: atrasadas primeiro, depois críticas e altas em dia (200)
+GET {{host}}/api/dashboard/atencao
+
+### ---------- Integração com o cadastro ----------
+
+### 9. Cadastra uma demanda crítica sem prazo (201)...
+POST {{host}}/demandas
+Content-Type: application/json
+
+{
+  "titulo": "Demanda criada pelo dashboard.http",
+  "descricao": "Confere se o resumo do dashboard muda após o cadastro.",
+  "tipo": "Defeito",
+  "prioridade": "Crítica",
+  "projeto": "demandtrack-web"
+}
+
+### 10. ...e o resumo passa a contar mais uma em "total" e em "criticasEmAberto" (200)
+GET {{host}}/api/dashboard/resumo
+
+### ---------- Erro ----------
+
+### 11. Seção inexistente (404)
+GET {{host}}/api/dashboard/inexistente
