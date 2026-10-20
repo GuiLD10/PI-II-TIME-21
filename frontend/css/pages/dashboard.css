@@ -144,11 +144,29 @@
   gap: var(--space-4);
 }
 
+/* Cada linha é um link para a listagem filtrada; a margem negativa
+   compensa o padding do destaque e mantém o alinhamento do painel */
 .bar-row {
   display: grid;
   grid-template-columns: 136px 1fr 64px;
   align-items: center;
   gap: var(--space-3);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.1s ease;
+}
+
+.bar-row:hover {
+  background: var(--color-primary-50);
+  text-decoration: none;
+}
+
+.bar-row:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 1px;
 }
 
 .bar-label {

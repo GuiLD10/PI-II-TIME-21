@@ -5,40 +5,18 @@
  * - Carrega os dados da API (GET /api/dashboard) e preenche indicadores,
  *   gráficos de barras, demandas recentes e demandas que exigem atenção
  * - Exibe aviso com opção de tentar novamente quando a API não responde
+ * - Barras de status e tipo: abrem a listagem de demandas já filtrada
+ * - Busca do topo: Enter abre a listagem de demandas com a busca aplicada
  * - Botão "Nova demanda": redirecionamento para tela de cadastro
  * - Linhas da tabela de demandas recentes: abrem os detalhes da demanda
+ *
+ * Usa as funções compartilhadas de js/api.js (requisição, badges, datas e rótulos).
  *
  * Autor: Marcelo França Michelino de Oliveira
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-
-  // ============================================================
-  // Configuração
-  // ============================================================
-  const API_BASE_URL = 'http://localhost:3000';
-
-  const ROTULO_STATUS = {
-    aberta: 'Aberta',
-    andamento: 'Em andamento',
-    revisao: 'Em revisão',
-    concluida: 'Concluída',
-    cancelada: 'Cancelada',
-  };
-
-  const ROTULO_PRIORIDADE = {
-    critica: 'Crítica',
-    alta: 'Alta',
-    media: 'Média',
-    baixa: 'Baixa',
-  };
-
-  const ROTULO_TIPO = {
-    tarefa: 'Tarefa',
-    defeito: 'Defeito',
-    melhoria: 'Melhoria',
-    documentacao: 'Documentação',
-  };
+  const { requisitar, elemento, badge, data, rotulos } = window.DemandasAPI;
 
   // ============================================================
   // Referências dos elementos
@@ -46,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnNovaDemanda = document.getElementById('btn-nova-demanda');
   const btnTentarNovamente = document.getElementById('btn-tentar-novamente');
   const avisoErro = document.getElementById('dashboard-erro');
+  const buscaGlobal = document.getElementById('global-search');
 
   const statTotal = document.getElementById('stat-total');
   const statAndamento = document.getElementById('stat-andamento');
@@ -66,43 +45,24 @@ document.addEventListener('DOMContentLoaded', () => {
   // Utilitários
   // ============================================================
 
-  /**
-   * Cria um elemento com classe e texto opcionais.
-   * O texto é inserido com textContent, nunca como HTML.
-   */
-  function criarElemento(tag, classe, texto) {
-    const elemento = document.createElement(tag);
-    if (classe) elemento.className = classe;
-    if (texto !== undefined) elemento.textContent = texto;
-    return elemento;
-  }
-
-  /**
-   * Cria um badge no padrão do design system (ponto colorido + rótulo).
-   */
-  function criarBadge(classe, texto) {
-    const badge = criarElemento('span', 'badge ' + classe);
-    badge.appendChild(criarElemento('span', 'dot'));
-    badge.appendChild(document.createTextNode(texto));
-    return badge;
-  }
-
-  /**
-   * Converte AAAA-MM-DD em DD/MM/AAAA (ou DD/MM quando curto = true).
-   * Valor vazio vira "—".
-   */
-  function formatarData(iso, curto = false) {
-    if (!iso) return '—';
-    const [ano, mes, dia] = iso.split('-');
-    return curto ? `${dia}/${mes}` : `${dia}/${mes}/${ano}`;
-  }
-
   function formatarQuantidade(quantidade) {
     return quantidade === 1 ? '1 demanda' : `${quantidade} demandas`;
   }
 
   function mensagemDeEstado(texto) {
-    return criarElemento('li', 'state-msg', texto);
+    return elemento('li', 'state-msg', texto);
+  }
+
+  function linhaDeEstado(texto) {
+    const linha = elemento('tr');
+    const celula = elemento('td', 'state-msg', texto);
+    celula.colSpan = 6;
+    linha.appendChild(celula);
+    return linha;
+  }
+
+  function detalhesDa(demanda) {
+    return 'demanda-detalhes.html?id=' + encodeURIComponent(demanda.id);
   }
 
   // ============================================================
@@ -119,71 +79,72 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /**
    * Monta um gráfico de barras a partir de uma distribuição.
+   * Cada linha é um link para a listagem filtrada pelo campo (status ou tipo).
    * Para status, cada linha ganha o ponto e a barra na cor do status.
    */
-  function renderizarBarras(lista, itens, rotulos, classeStatus) {
+  function renderizarBarras(lista, itens, campo) {
+    const ehStatus = campo === 'status';
     lista.replaceChildren();
 
     itens.forEach((item) => {
-      const rotulo = rotulos[item.chave] || item.chave;
+      const rotulo = rotulos[campo][item.chave] || item.chave;
       const percentualTexto = String(item.percentual).replace('.', ',');
 
-      const linha = criarElemento('li', 'bar-row');
-      linha.title = `${rotulo}: ${formatarQuantidade(item.quantidade)} (${percentualTexto}%)`;
+      const linha = elemento('a', 'bar-row');
+      linha.href = 'demandas.html?' + new URLSearchParams({ [campo]: item.chave });
+      linha.title = `${rotulo}: ${formatarQuantidade(item.quantidade)} (${percentualTexto}%) — ver na listagem`;
 
-      const legenda = criarElemento('span', 'bar-label');
-      if (classeStatus) legenda.appendChild(criarElemento('span', 'dot dot-' + item.chave));
+      const legenda = elemento('span', 'bar-label');
+      if (ehStatus) legenda.appendChild(elemento('span', 'dot dot-' + item.chave));
       legenda.appendChild(document.createTextNode(rotulo));
 
-      const trilha = criarElemento('span', 'bar-track');
-      const barra = criarElemento('span', 'bar-fill ' + (classeStatus ? 'bar-' + item.chave : 'bar-tipo'));
+      const trilha = elemento('span', 'bar-track');
+      const barra = elemento('span', 'bar-fill ' + (ehStatus ? 'bar-' + item.chave : 'bar-tipo'));
       barra.style.setProperty('--pct', item.percentual + '%');
       trilha.appendChild(barra);
 
-      const valor = criarElemento('span', 'bar-value', String(item.quantidade) + ' ');
-      valor.appendChild(criarElemento('span', 'bar-pct', Math.round(item.percentual) + '%'));
+      const valor = elemento('span', 'bar-value', String(item.quantidade) + ' ');
+      valor.appendChild(elemento('span', 'bar-pct', Math.round(item.percentual) + '%'));
 
       linha.append(legenda, trilha, valor);
-      lista.appendChild(linha);
+      const itemLista = elemento('li');
+      itemLista.appendChild(linha);
+      lista.appendChild(itemLista);
     });
   }
 
   function renderizarRecentes(demandas) {
-    tabelaRecentes.replaceChildren();
-
     if (demandas.length === 0) {
-      const linha = criarElemento('tr');
-      const celula = criarElemento('td', 'state-msg', 'Nenhuma demanda cadastrada.');
-      celula.colSpan = 6;
-      linha.appendChild(celula);
-      tabelaRecentes.appendChild(linha);
+      tabelaRecentes.replaceChildren(linhaDeEstado('Nenhuma demanda cadastrada.'));
       return;
     }
 
+    tabelaRecentes.replaceChildren();
+
     demandas.forEach((demanda) => {
-      const destino = 'demanda-detalhes.html?id=' + encodeURIComponent(demanda.id);
-      const linha = criarElemento('tr');
+      const destino = detalhesDa(demanda);
+      const linha = elemento('tr');
       linha.dataset.href = destino;
 
-      const celulaId = criarElemento('td', 'id-cell', demanda.id);
+      const celulaId = elemento('td', 'id-cell', demanda.id);
 
-      const celulaTitulo = criarElemento('td', 'title-cell');
-      const link = criarElemento('a', '', demanda.titulo);
+      const celulaTitulo = elemento('td', 'title-cell');
+      const link = elemento('a', '', demanda.titulo);
       link.href = destino;
       celulaTitulo.appendChild(link);
 
-      const celulaPrioridade = criarElemento('td');
+      const celulaPrioridade = elemento('td');
       celulaPrioridade.appendChild(
-        criarBadge('badge-p-' + demanda.prioridade, ROTULO_PRIORIDADE[demanda.prioridade])
+        badge('badge-p-' + demanda.prioridade, rotulos.prioridade[demanda.prioridade])
       );
 
-      const celulaStatus = criarElemento('td');
+      const celulaStatus = elemento('td');
       celulaStatus.appendChild(
-        criarBadge('badge-' + demanda.status, ROTULO_STATUS[demanda.status])
+        badge('badge-' + demanda.status, rotulos.status[demanda.status])
       );
 
-      const celulaResponsavel = criarElemento('td', 'col-responsavel', demanda.responsavel || '—');
-      const celulaPrazo = criarElemento('td', 'mono col-prazo', formatarData(demanda.prazo));
+      const celulaResponsavel = elemento('td', 'col-responsavel', demanda.responsavel || '—');
+      const celulaPrazo = elemento('td', 'mono col-prazo', data(demanda.prazo));
 
       linha.append(celulaId, celulaTitulo, celulaPrioridade, celulaStatus, celulaResponsavel, celulaPrazo);
       tabelaRecentes.appendChild(linha);
@@ -199,23 +160,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     demandas.forEach((demanda) => {
-      const item = criarElemento('li');
+      const item = elemento('li');
 
-      const link = criarElemento('a', 'attention-item');
-      link.href = 'demanda-detalhes.html?id=' + encodeURIComponent(demanda.id);
+      const link = elemento('a', 'attention-item');
+      link.href = detalhesDa(demanda);
 
-      const topo = criarElemento('div', 'attention-top');
+      const topo = elemento('div', 'attention-top');
       topo.append(
-        criarElemento('span', 'attention-id', demanda.id),
-        criarBadge('badge-p-' + demanda.prioridade, ROTULO_PRIORIDADE[demanda.prioridade])
+        elemento('span', 'attention-id', demanda.id),
+        badge('badge-p-' + demanda.prioridade, rotulos.prioridade[demanda.prioridade])
       );
 
-      const titulo = criarElemento('div', 'attention-title', demanda.titulo);
+      const titulo = elemento('div', 'attention-title', demanda.titulo);
 
-      const meta = criarElemento('div', 'attention-meta');
+      // Prazo curto (DD/MM): o espaço do cartão é pequeno
+      const meta = elemento('div', 'attention-meta');
       meta.append(
-        criarElemento('span', '', demanda.responsavel || 'Não atribuído'),
-        criarElemento('span', 'mono', 'Prazo: ' + formatarData(demanda.prazo, true))
+        elemento('span', '', demanda.responsavel || 'Não atribuído'),
+        elemento('span', 'mono', 'Prazo: ' + data(demanda.prazo).slice(0, 5))
       );
 
       link.append(topo, titulo, meta);
@@ -227,8 +189,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderizarDashboard(dados) {
     renderizarResumo(dados.resumo);
 
-    renderizarBarras(listaStatus, dados.porStatus, ROTULO_STATUS, true);
-    renderizarBarras(listaTipo, dados.porTipo, ROTULO_TIPO, false);
+    renderizarBarras(listaStatus, dados.porStatus, 'status');
+    renderizarBarras(listaTipo, dados.porTipo, 'tipo');
     contadorStatus.textContent = dados.resumo.total + ' no total';
     contadorTipo.textContent = dados.resumo.total + ' no total';
 
@@ -239,35 +201,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * Mostra "Carregando…" nas áreas que dependem da API.
+   * Mostra uma mesma mensagem em todas as áreas que dependem da API.
    */
-  function mostrarCarregando() {
-    listaStatus.replaceChildren(mensagemDeEstado('Carregando…'));
-    listaTipo.replaceChildren(mensagemDeEstado('Carregando…'));
-    listaAtencao.replaceChildren(mensagemDeEstado('Carregando…'));
-
-    const linha = criarElemento('tr');
-    const celula = criarElemento('td', 'state-msg', 'Carregando…');
-    celula.colSpan = 6;
-    linha.appendChild(celula);
-    tabelaRecentes.replaceChildren(linha);
-  }
-
-  /**
-   * Mostra o aviso de erro e limpa as áreas que ficariam com dados incompletos.
-   */
-  function mostrarErro() {
-    avisoErro.hidden = false;
-
-    listaStatus.replaceChildren(mensagemDeEstado('Dados indisponíveis.'));
-    listaTipo.replaceChildren(mensagemDeEstado('Dados indisponíveis.'));
-    listaAtencao.replaceChildren(mensagemDeEstado('Dados indisponíveis.'));
-
-    const linha = criarElemento('tr');
-    const celula = criarElemento('td', 'state-msg', 'Dados indisponíveis.');
-    celula.colSpan = 6;
-    linha.appendChild(celula);
-    tabelaRecentes.replaceChildren(linha);
+  function mostrarEstado(texto) {
+    listaStatus.replaceChildren(mensagemDeEstado(texto));
+    listaTipo.replaceChildren(mensagemDeEstado(texto));
+    listaAtencao.replaceChildren(mensagemDeEstado(texto));
+    tabelaRecentes.replaceChildren(linhaDeEstado(texto));
   }
 
   // ============================================================
@@ -276,21 +216,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function carregarDashboard() {
     avisoErro.hidden = true;
-    mostrarCarregando();
+    mostrarEstado('Carregando…');
 
     try {
-      const resposta = await fetch(API_BASE_URL + '/api/dashboard');
-
-      if (!resposta.ok) {
-        throw new Error('Resposta inesperada da API: ' + resposta.status);
-      }
-
-      const dados = await resposta.json();
+      const dados = await requisitar('/api/dashboard');
       renderizarDashboard(dados);
     } catch (erro) {
       console.error('Erro ao carregar o dashboard:', erro);
-      mostrarErro();
+      avisoErro.hidden = false;
+      mostrarEstado('Dados indisponíveis.');
     }
+  }
+
+  // ============================================================
+  // Busca do topo — Enter abre a listagem de demandas com a busca
+  // ============================================================
+  if (buscaGlobal) {
+    buscaGlobal.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'Enter') return;
+      const termo = buscaGlobal.value.trim();
+      window.location.href = termo
+        ? 'demandas.html?' + new URLSearchParams({ busca: termo })
+        : 'demandas.html';
+    });
   }
 
   // ============================================================
