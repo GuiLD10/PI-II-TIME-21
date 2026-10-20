@@ -81,25 +81,103 @@
             <div class="stat-value" id="stat-total">—</div>
           </div>
           <div class="card stat-card stat-andamento">
-            <div class="stat-label">Em andamento</div>
-            <div class="stat-value" id="stat-andamento">—</div>
+            <div class="stat-label">Em aberto</div>
+            <div class="stat-value" id="stat-aberto">—</div>
           </div>
-          <div class="card stat-card stat-revisao">
-            <div class="stat-label">Em revisão</div>
-            <div class="stat-value" id="stat-revisao">—</div>
+          <div class="card stat-card stat-atrasada" id="card-atrasadas">
+            <div class="stat-label">Atrasadas</div>
+            <div class="stat-value" id="stat-atrasadas">—</div>
           </div>
-          <div class="card stat-card stat-concluida">
-            <div class="stat-label">Concluídas</div>
-            <div class="stat-value" id="stat-concluida">—</div>
+          <div class="card stat-card stat-breve" id="card-breve">
+            <div class="stat-label">Vencem em 7 dias</div>
+            <div class="stat-value" id="stat-breve">—</div>
           </div>
           <div class="card stat-card stat-critica">
             <div class="stat-label">Críticas em aberto</div>
             <div class="stat-value" id="stat-criticas">—</div>
           </div>
+          <div class="card stat-card stat-concluida">
+            <div class="stat-label">Concluídas</div>
+            <div class="stat-value" id="stat-concluida">—</div>
+          </div>
         </section>
 
+        <!-- Coluna principal (prazos, carga e projetos) + Exigem atenção -->
+        <div class="dash-grid dash-grid-main">
+
+          <div class="dash-col">
+            <!-- Próximos prazos -->
+            <section class="panel" aria-labelledby="titulo-prazos">
+              <div class="panel-header">
+                <h2 id="titulo-prazos">Próximos prazos</h2>
+                <a href="demandas.html?ordenarPor=prazo&amp;ordem=asc" class="panel-link">Ver todos →</a>
+              </div>
+              <table class="dashboard-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Título</th>
+                    <th>Prioridade</th>
+                    <th class="col-responsavel">Responsável</th>
+                    <th class="col-prazo">Prazo</th>
+                    <th>Situação</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-prazos">
+                  <tr>
+                    <td colspan="6" class="state-msg">Carregando…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <!-- Carga por responsável + Situação por projeto -->
+            <div class="dash-grid dash-grid-inner">
+
+              <!-- Demandas em aberto por responsável -->
+              <section class="panel" aria-labelledby="titulo-responsavel">
+                <div class="panel-header">
+                  <h2 id="titulo-responsavel">Carga por responsável</h2>
+                  <span class="count" id="count-responsavel">—</span>
+                </div>
+                <div class="panel-body">
+                  <ul class="bar-list" id="lista-responsavel">
+                    <li class="state-msg">Carregando…</li>
+                  </ul>
+                  <div class="bar-legend" aria-hidden="true">
+                    <span><span class="dot dot-em-dia"></span>Em dia</span>
+                    <span><span class="dot dot-atrasada"></span>Atrasadas</span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Situação de cada projeto -->
+              <section class="panel" aria-labelledby="titulo-projetos">
+                <div class="panel-header">
+                  <h2 id="titulo-projetos">Situação por projeto</h2>
+                  <span class="count" id="count-projetos">—</span>
+                </div>
+                <ul class="project-list" id="lista-projetos">
+                  <li class="state-msg">Carregando…</li>
+                </ul>
+              </section>
+            </div>
+          </div>
+
+          <!-- Demandas que exigem atenção: atrasadas primeiro, depois críticas e altas -->
+          <section class="panel" aria-labelledby="titulo-atencao">
+            <div class="panel-header">
+              <h2 id="titulo-atencao">Exigem atenção</h2>
+              <span class="count" id="count-atencao">—</span>
+            </div>
+            <ul class="attention-list" id="lista-atencao">
+              <li class="state-msg">Carregando…</li>
+            </ul>
+          </section>
+        </div>
+
         <!-- Distribuição por status e por tipo -->
-        <div class="dash-grid">
+        <div class="dash-grid dash-grid-last">
 
           <!-- Demandas por status -->
           <section class="panel" aria-labelledby="titulo-status">
@@ -125,46 +203,6 @@
                 <li class="state-msg">Carregando…</li>
               </ul>
             </div>
-          </section>
-        </div>
-
-        <!-- Demandas recentes + Atenção -->
-        <div class="dash-grid dash-grid-main">
-
-          <!-- Demandas recentes -->
-          <section class="panel" aria-labelledby="titulo-recentes">
-            <div class="panel-header">
-              <h2 id="titulo-recentes">Demandas recentes</h2>
-              <a href="demandas.html" class="panel-link">Ver todas →</a>
-            </div>
-            <table class="dashboard-table">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Título</th>
-                  <th>Prioridade</th>
-                  <th>Status</th>
-                  <th class="col-responsavel">Responsável</th>
-                  <th class="col-prazo">Prazo</th>
-                </tr>
-              </thead>
-              <tbody id="tabela-recentes">
-                <tr>
-                  <td colspan="6" class="state-msg">Carregando…</td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
-
-          <!-- Demandas que exigem atenção -->
-          <section class="panel" aria-labelledby="titulo-atencao">
-            <div class="panel-header">
-              <h2 id="titulo-atencao">Exigem atenção</h2>
-              <span class="count" id="count-atencao">—</span>
-            </div>
-            <ul class="attention-list" id="lista-atencao">
-              <li class="state-msg">Carregando…</li>
-            </ul>
           </section>
         </div>
 

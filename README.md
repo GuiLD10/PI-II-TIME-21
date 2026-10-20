@@ -200,19 +200,28 @@ fica para as próximas etapas.
 Responsável: Marcelo França Michelino de Oliveira.
 
 `GET /api/dashboard` devolve os dados da tela `frontend/pages/dashboard.html`,
-calculados a partir da mesma base em memória da listagem e do cadastro:
+calculados a partir da mesma base em memória da listagem e do cadastro. Os
+prazos são comparados com a data de hoje no fuso de São Paulo.
 
 | Campo | Conteúdo |
 |---|---|
-| `resumo` | Total de demandas, em andamento, em revisão, concluídas e críticas ainda em aberto |
+| `hoje` | Data usada nos cálculos de prazo (`AAAA-MM-DD`) |
+| `resumo` | Total, em aberto, em andamento, em revisão, concluídas, críticas em aberto, atrasadas e que vencem nos próximos 7 dias |
+| `atencao` | Demandas atrasadas (de qualquer prioridade) primeiro; depois as críticas e altas em dia |
+| `proximosPrazos` | As 5 demandas em aberto com os prazos mais próximos que ainda não venceram |
+| `porResponsavel` | Demandas em aberto de cada pessoa e quantas estão atrasadas; "sem responsável" por último |
+| `porProjeto` | Em aberto, atrasadas, concluídas e percentual concluído de cada projeto (sem contar as canceladas) |
 | `porStatus` / `porTipo` | Quantidade e percentual de cada status e de cada tipo (inclusive os que estão zerados) |
-| `recentes` | As 5 demandas criadas mais recentemente |
-| `atencao` | Demandas críticas e altas que não foram concluídas nem canceladas, das mais urgentes e com prazo mais próximo para as demais |
 
-Na tela, cada barra de status ou tipo abre a listagem de demandas já filtrada
-(por exemplo, `demandas.html?status=revisao`) e a busca do topo, ao apertar
-Enter, abre a listagem com o termo pesquisado. A tela usa as funções
-compartilhadas de `frontend/js/api.js`.
+Demandas em aberto são as que não foram concluídas nem canceladas, e atrasadas
+são as em aberto com prazo antes de hoje. Em `atencao` e `proximosPrazos`, cada
+demanda traz `diasParaPrazo` (negativo quando atrasada, `0` quando vence hoje e
+`null` quando não tem prazo).
+
+Na tela, as barras de responsável, status e tipo e os projetos abrem a listagem de
+demandas já filtrada (por exemplo, `demandas.html?status=revisao`) e a busca do
+topo, ao apertar Enter, abre a listagem com o termo pesquisado. A tela usa as
+funções compartilhadas de `frontend/js/api.js`.
 
 Os testes automáticos estão em `backend/tests/dashboard.test.cjs` e rodam com
 `npm test`, dentro de `backend`: conferem as regras de cálculo e se uma demanda

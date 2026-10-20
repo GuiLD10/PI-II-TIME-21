@@ -22,6 +22,18 @@ after(async () => {
   if (servidor) await new Promise((resolve) => servidor.close(resolve));
 });
 
+// Data fixa nos cálculos de prazo, para o resultado não depender do dia em que o teste roda.
+const HOJE = '2026-10-01';
+
+const PROJETOS = [
+  { id: 'demandtrack-web', nome: 'DemandTrack Web', descricao: '', liderId: 'USR-002' },
+  { id: 'demandtrack-api', nome: 'DemandTrack API', descricao: '', liderId: 'USR-002' },
+];
+
+function dashboard(demandas) {
+  return montarDashboard(demandas, HOJE, PROJETOS);
+}
+
 // Demanda completa; cada teste muda só os campos que quer conferir.
 let sequencia = 0;
 function demanda(campos = {}) {
@@ -47,27 +59,31 @@ function demanda(campos = {}) {
 
 const ids = (lista) => lista.map((d) => d.id);
 
-test('resumo conta o total, cada status e as críticas ainda em aberto', () => {
-  const { resumo } = montarDashboard([
-    demanda({ status: 'andamento', prioridade: 'critica' }),
-    demanda({ status: 'andamento' }),
-    demanda({ status: 'revisao' }),
-    demanda({ status: 'concluida', prioridade: 'critica' }),
-    demanda({ status: 'cancelada', prioridade: 'critica' }),
-    demanda({ status: 'aberta', prioridade: 'critica' }),
+test('resumo conta total, em aberto, cada status, críticas, atrasadas e as que vencem em 7 dias', () => {
+  const { resumo } = dashboard([
+    demanda({ status: 'andamento', prioridade: 'critica', prazo: '2026-09-20' }), // atrasada
+    demanda({ status: 'andamento', prazo: '2026-10-01' }), // vence hoje
+    demanda({ status: 'revisao', prazo: '2026-10-08' }), // vence em 7 dias
+    demanda({ status: 'aberta', prazo: '2026-10-09' }), // fora da janela de 7 dias
+    demanda({ status: 'concluida', prioridade: 'critica', prazo: '2026-09-01' }), // concluída não atrasa
+    demanda({ status: 'cancelada', prioridade: 'critica', prazo: '2026-09-01' }),
+    demanda({ status: 'aberta', prioridade: 'critica' }), // sem prazo
   ]);
 
   assert.deepEqual(resumo, {
-    total: 6,
+    total: 7,
+    emAberto: 5,
     emAndamento: 2,
     emRevisao: 1,
     concluidas: 1,
     criticasEmAberto: 2, // concluída e cancelada não contam
+    atrasadas: 1,
+    vencemEmBreve: 2,
   });
 });
 
 test('distribuição por status e tipo traz todas as chaves, mesmo com zero, e percentual com uma casa', () => {
-  const dados = montarDashboard([
+  const dados = dashboard([
     demanda({ status: 'aberta', tipo: 'defeito' }),
     demanda({ status: 'aberta', tipo: 'defeito' }),
     demanda({ status: 'concluida', tipo: 'melhoria' }),
@@ -85,41 +101,95 @@ test('distribuição por status e tipo traz todas as chaves, mesmo com zero, e p
 });
 
 test('sem demandas, o dashboard vem zerado e sem divisão por zero', () => {
-  const dados = montarDashboard([]);
+  const dados = dashboard([]);
 
   assert.equal(dados.resumo.total, 0);
   assert.ok(dados.porStatus.every((i) => i.quantidade === 0 && i.percentual === 0));
-  assert.deepEqual(dados.recentes, []);
+  assert.deepEqual(dados.porResponsavel, []);
+  assert.deepEqual(dados.proximosPrazos, []);
   assert.deepEqual(dados.atencao, []);
+  assert.ok(dados.porProjeto.every((p) => p.total === 0 && p.percentualConcluido === 0));
 });
 
-test('recentes traz as 5 mais novas pela data de criação', () => {
-  const lista = ['2026-08-01', '2026-08-15', '2026-08-03', '2026-08-30', '2026-08-10', '2026-08-20', '2026-08-05']
-    .map((criacao) => demanda({ criacao }));
+test('cada demanda informa quantos dias faltam para o prazo', () => {
+  const { atencao } = dashboard([
+    demanda({ prioridade: 'alta', prazo: '2026-09-29' }),
+    demanda({ prioridade: 'alta', prazo: '2026-10-01' }),
+    demanda({ prioridade: 'alta', prazo: '2026-11-01' }),
+    demanda({ prioridade: 'alta', prazo: null }),
+  ]);
 
-  const { recentes } = montarDashboard(lista);
-
-  assert.deepEqual(recentes.map((d) => d.criacao), ['2026-08-30', '2026-08-20', '2026-08-15', '2026-08-10', '2026-08-05']);
+  assert.deepEqual(atencao.map((d) => d.diasParaPrazo), [-2, 0, 31, null]);
 });
 
-test('atenção traz só críticas e altas em aberto, críticas primeiro e prazo mais próximo antes', () => {
+test('próximos prazos traz só os 5 prazos em aberto que ainda não venceram, do mais próximo ao mais distante', () => {
+  const lista = ['2026-10-20', '2026-10-02', '2026-11-15', '2026-10-01', '2026-10-10', '2026-12-01']
+    .map((prazo) => demanda({ prazo }));
+  lista.push(
+    demanda({ prazo: '2026-09-30' }), // atrasada: fica na atenção
+    demanda({ prazo: '2026-10-03', status: 'concluida' }),
+    demanda({ prazo: null }),
+  );
+
+  const { proximosPrazos } = dashboard(lista);
+
+  assert.deepEqual(proximosPrazos.map((d) => d.prazo), ['2026-10-01', '2026-10-02', '2026-10-10', '2026-10-20', '2026-11-15']);
+});
+
+test('atenção traz atrasadas de qualquer prioridade primeiro e depois críticas e altas em dia', () => {
+  const baixaAtrasada = demanda({ prioridade: 'baixa', prazo: '2026-09-01' });
+  const criticaAtrasada = demanda({ prioridade: 'critica', prazo: '2026-09-25' });
   const altaSemPrazo = demanda({ prioridade: 'alta', prazo: null });
   const altaPrazoLonge = demanda({ prioridade: 'alta', prazo: '2026-10-30' });
   const criticaPrazoLonge = demanda({ prioridade: 'critica', prazo: '2026-11-15' });
   const altaPrazoPerto = demanda({ prioridade: 'alta', prazo: '2026-10-05' });
-  const criticaPrazoPerto = demanda({ prioridade: 'critica', prazo: '2026-10-01' });
-  const media = demanda({ prioridade: 'media', prazo: '2026-09-01' });
-  const criticaConcluida = demanda({ prioridade: 'critica', status: 'concluida' });
+  const media = demanda({ prioridade: 'media', prazo: '2026-10-02' });
+  const criticaConcluida = demanda({ prioridade: 'critica', status: 'concluida', prazo: '2026-09-01' });
   const altaCancelada = demanda({ prioridade: 'alta', status: 'cancelada' });
 
-  const { atencao } = montarDashboard([
-    altaSemPrazo, altaPrazoLonge, criticaPrazoLonge, altaPrazoPerto,
-    criticaPrazoPerto, media, criticaConcluida, altaCancelada,
+  const { atencao } = dashboard([
+    baixaAtrasada, criticaAtrasada, altaSemPrazo, altaPrazoLonge, criticaPrazoLonge,
+    altaPrazoPerto, media, criticaConcluida, altaCancelada,
   ]);
 
   assert.deepEqual(ids(atencao), ids([
-    criticaPrazoPerto, criticaPrazoLonge, altaPrazoPerto, altaPrazoLonge, altaSemPrazo,
+    criticaAtrasada, baixaAtrasada, criticaPrazoLonge, altaPrazoPerto, altaPrazoLonge, altaSemPrazo,
   ]));
+});
+
+test('carga por responsável conta só as em aberto, separa as atrasadas e deixa "sem responsável" por último', () => {
+  const { porResponsavel } = dashboard([
+    demanda({ responsavel: 'Mateus', prazo: '2026-09-01' }),
+    demanda({ responsavel: 'Mateus' }),
+    demanda({ responsavel: null }),
+    demanda({ responsavel: null }),
+    demanda({ responsavel: null }),
+    demanda({ responsavel: 'Guilherme', prazo: '2026-09-15' }),
+    demanda({ responsavel: 'Marcelo' }),
+    demanda({ responsavel: 'Marcelo', status: 'concluida' }),
+  ]);
+
+  assert.deepEqual(porResponsavel, [
+    { responsavel: 'Mateus', emAberto: 2, atrasadas: 1 },
+    { responsavel: 'Guilherme', emAberto: 1, atrasadas: 1 },
+    { responsavel: 'Marcelo', emAberto: 1, atrasadas: 0 },
+    { responsavel: null, emAberto: 3, atrasadas: 0 },
+  ]);
+});
+
+test('situação por projeto lista todos os projetos e calcula o progresso sem contar as canceladas', () => {
+  const api = { projeto: 'DemandTrack API', projetoId: 'demandtrack-api' };
+  const { porProjeto } = dashboard([
+    demanda({ ...api, status: 'concluida' }),
+    demanda({ ...api, status: 'concluida' }),
+    demanda({ ...api, status: 'andamento', prazo: '2026-09-01' }),
+    demanda({ ...api, status: 'cancelada' }),
+  ]);
+
+  assert.deepEqual(porProjeto, [
+    { id: 'demandtrack-web', nome: 'DemandTrack Web', total: 0, emAberto: 0, atrasadas: 0, concluidas: 0, percentualConcluido: 0 },
+    { id: 'demandtrack-api', nome: 'DemandTrack API', total: 4, emAberto: 1, atrasadas: 1, concluidas: 2, percentualConcluido: 66.7 },
+  ]);
 });
 
 test('GET /api/dashboard responde com o mesmo cálculo da base em memória', async () => {
@@ -127,11 +197,14 @@ test('GET /api/dashboard responde com o mesmo cálculo da base em memória', asy
   assert.equal(resposta.status, 200);
 
   const corpo = await resposta.json();
-  assert.deepEqual(corpo, JSON.parse(JSON.stringify(montarDashboard())));
+  assert.deepEqual(corpo, JSON.parse(JSON.stringify(montarDashboard(undefined, corpo.hoje))));
+  assert.match(corpo.hoje, /^\d{4}-\d{2}-\d{2}$/);
 
-  // As contagens por status somam o total
-  const soma = corpo.porStatus.reduce((total, item) => total + item.quantidade, 0);
-  assert.equal(soma, corpo.resumo.total);
+  // As contagens por status somam o total, e a carga por responsável soma as em aberto
+  const somaStatus = corpo.porStatus.reduce((total, item) => total + item.quantidade, 0);
+  assert.equal(somaStatus, corpo.resumo.total);
+  const somaCarga = corpo.porResponsavel.reduce((total, item) => total + item.emAberto, 0);
+  assert.equal(somaCarga, corpo.resumo.emAberto);
 });
 
 test('demanda cadastrada pelo POST /demandas aparece no dashboard', async () => {
@@ -146,6 +219,7 @@ test('demanda cadastrada pelo POST /demandas aparece no dashboard', async () => 
       tipo: 'Defeito',
       prioridade: 'Crítica',
       projeto: 'demandtrack-web',
+      prazo: '2099-12-31',
     }),
   });
   assert.equal(cadastro.status, 201);
@@ -155,4 +229,9 @@ test('demanda cadastrada pelo POST /demandas aparece no dashboard', async () => 
   assert.equal(depois.resumo.total, antes.resumo.total + 1);
   assert.equal(depois.resumo.criticasEmAberto, antes.resumo.criticasEmAberto + 1);
   assert.ok(ids(depois.atencao).includes(criada.id));
+  assert.ok(ids(depois.proximosPrazos).includes(criada.id));
+
+  const web = depois.porProjeto.find((p) => p.id === 'demandtrack-web');
+  const webAntes = antes.porProjeto.find((p) => p.id === 'demandtrack-web');
+  assert.equal(web.emAberto, webAntes.emAberto + 1);
 });
