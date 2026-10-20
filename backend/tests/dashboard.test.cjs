@@ -235,3 +235,25 @@ test('demanda cadastrada pelo POST /demandas aparece no dashboard', async () => 
   const webAntes = antes.porProjeto.find((p) => p.id === 'demandtrack-web');
   assert.equal(web.emAberto, webAntes.emAberto + 1);
 });
+
+test('rotas de cada seção devolvem o mesmo bloco do dashboard completo', async () => {
+  const completo = await (await fetch(endereco + '/api/dashboard')).json();
+  const secoes = {
+    resumo: 'resumo',
+    status: 'porStatus',
+    tipos: 'porTipo',
+    responsaveis: 'porResponsavel',
+    projetos: 'porProjeto',
+    prazos: 'proximosPrazos',
+    atencao: 'atencao',
+  };
+
+  for (const [rota, campo] of Object.entries(secoes)) {
+    const resposta = await fetch(endereco + '/api/dashboard/' + rota);
+    assert.equal(resposta.status, 200, rota);
+    assert.deepEqual(await resposta.json(), { hoje: completo.hoje, [campo]: completo[campo] }, rota);
+  }
+
+  const inexistente = await fetch(endereco + '/api/dashboard/inexistente');
+  assert.equal(inexistente.status, 404);
+});
