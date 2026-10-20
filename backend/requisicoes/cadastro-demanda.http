@@ -1,0 +1,144 @@
+### Autor: Mateus Giroto Mergulhão
+### Cenários de demonstração da Reunião 4: POST /demandas e GET /projetos.
+### Use com a extensão REST Client ou Thunder Client do VS Code, com o servidor rodando (npm run dev).
+
+@host = http://localhost:3000
+
+### ---------- GET /projetos ----------
+
+### 1. Lista os projetos pré-cadastrados (200)
+GET {{host}}/projetos
+
+### ---------- POST /demandas: situações válidas ----------
+
+### 2. Cadastro completo (201). Status e datas são definidos pelo servidor.
+POST {{host}}/demandas
+Content-Type: application/json
+
+{
+  "titulo": "Criar tela de relatórios",
+  "descricao": "Tela com resumo mensal das demandas.",
+  "tipo": "Tarefa",
+  "prioridade": "Alta",
+  "projeto": "demandtrack-web",
+  "responsavel": "Marcelo",
+  "prazo": "2026-12-15"
+}
+
+### 3. Cadastro sem responsável e sem prazo (201): os dois ficam null
+POST {{host}}/demandas
+Content-Type: application/json
+
+{
+  "titulo": "Documentar rotas de cadastro",
+  "descricao": "Explicar os campos aceitos pelo POST /demandas.",
+  "tipo": "Documentação",
+  "prioridade": "Baixa",
+  "projeto": "DemandTrack API"
+}
+
+### 4. Campos automáticos ignoram o que vier na requisição (201: status "aberta", datas de hoje)
+POST {{host}}/demandas
+Content-Type: application/json
+
+{
+  "titulo": "Tentar forçar status e datas",
+  "descricao": "O servidor deve ignorar status, criacao e atualizacao.",
+  "tipo": "Defeito",
+  "prioridade": "Crítica",
+  "projeto": "demandtrack-web",
+  "status": "concluida",
+  "criacao": "2000-01-01",
+  "atualizacao": "2000-01-01"
+}
+
+### ---------- POST /demandas: situações de erro (400) ----------
+
+### 5. Título ausente
+POST {{host}}/demandas
+Content-Type: application/json
+
+{
+  "descricao": "Sem título.",
+  "tipo": "Tarefa",
+  "prioridade": "Alta",
+  "projeto": "demandtrack-web"
+}
+
+### 6. Tipo inválido
+POST {{host}}/demandas
+Content-Type: application/json
+
+{
+  "titulo": "Tipo errado",
+  "descricao": "Épico não é um tipo aceito.",
+  "tipo": "Épico",
+  "prioridade": "Alta",
+  "projeto": "demandtrack-web"
+}
+
+### 7. Prioridade inválida
+POST {{host}}/demandas
+Content-Type: application/json
+
+{
+  "titulo": "Prioridade errada",
+  "descricao": "Urgente não é uma prioridade aceita.",
+  "tipo": "Tarefa",
+  "prioridade": "Urgente",
+  "projeto": "demandtrack-web"
+}
+
+### 8. Projeto inexistente
+POST {{host}}/demandas
+Content-Type: application/json
+
+{
+  "titulo": "Projeto errado",
+  "descricao": "O projeto não existe.",
+  "tipo": "Tarefa",
+  "prioridade": "Alta",
+  "projeto": "projeto-inexistente"
+}
+
+### 9. Responsável inexistente
+POST {{host}}/demandas
+Content-Type: application/json
+
+{
+  "titulo": "Responsável errado",
+  "descricao": "O usuário não existe.",
+  "tipo": "Tarefa",
+  "prioridade": "Alta",
+  "projeto": "demandtrack-web",
+  "responsavel": "Fulano"
+}
+
+### 10. Prazo com formato inválido (o correto é AAAA-MM-DD)
+POST {{host}}/demandas
+Content-Type: application/json
+
+{
+  "titulo": "Prazo errado",
+  "descricao": "Data no formato brasileiro.",
+  "tipo": "Tarefa",
+  "prioridade": "Alta",
+  "projeto": "demandtrack-web",
+  "prazo": "15/12/2026"
+}
+
+### 11. Data que não existe
+POST {{host}}/demandas
+Content-Type: application/json
+
+{
+  "titulo": "Data impossível",
+  "descricao": "30 de fevereiro não existe.",
+  "tipo": "Tarefa",
+  "prioridade": "Alta",
+  "projeto": "demandtrack-web",
+  "prazo": "2026-02-30"
+}
+
+### 12. Confere que a demanda criada aparece na listagem
+GET {{host}}/demandas?ordenarPor=criacao&ordem=desc
