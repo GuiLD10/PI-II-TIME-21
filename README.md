@@ -195,3 +195,25 @@ Os cenários de demonstração, válidos e de erro, estão em
 
 Nesta etapa a tela de cadastro ainda não chama a API, e a edição de demandas
 fica para as próximas etapas.
+### Dashboard
+
+Responsável: Marcelo França Michelino de Oliveira.
+
+`GET /api/dashboard` devolve os dados da tela `frontend/pages/dashboard.html`,
+calculados a partir da mesma base em memória da listagem e do cadastro:
+
+| Campo | Conteúdo |
+|---|---|
+| `resumo` | Total de demandas, em andamento, em revisão, concluídas e críticas ainda em aberto |
+| `porStatus` / `porTipo` | Quantidade e percentual de cada status e de cada tipo (inclusive os que estão zerados) |
+| `recentes` | As 5 demandas criadas mais recentemente |
+| `atencao` | Demandas críticas e altas que não foram concluídas nem canceladas, das mais urgentes e com prazo mais próximo para as demais |
+
+Na tela, cada barra de status ou tipo abre a listagem de demandas já filtrada
+(por exemplo, `demandas.html?status=revisao`) e a busca do topo, ao apertar
+Enter, abre a listagem com o termo pesquisado. A tela usa as funções
+compartilhadas de `frontend/js/api.js`.
+
+Os testes automáticos estão em `backend/tests/dashboard.test.cjs` e rodam com
+`npm test`, dentro de `backend`: conferem as regras de cálculo e se uma demanda
+cadastrada pelo `POST /demandas` aparece no dashboard.
