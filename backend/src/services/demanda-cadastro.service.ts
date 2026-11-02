@@ -1,15 +1,18 @@
 /**
  * Autor: Mateus Giroto Mergulhão
- * Regras do cadastro de demandas (POST /demandas): validação no servidor e campos automáticos.
+ * Regras do cadastro (POST /demandas) e da edição (PUT /demandas/:id): validação no servidor.
  */
 // Projetos e usuários agora vêm do MySQL.
 import { listarProjetos } from '../repositories/projeto.repository';
 import { listarUsuarios } from '../repositories/usuario.repository';
-import { inserir } from '../repositories/demanda.repository';
+import { atualizar, inserir } from '../repositories/demanda.repository';
+import { registrar } from '../repositories/historico.repository';
 import { Usuario } from '../types/dados';
 import { Demanda, PrioridadeDemanda, TipoDemanda } from '../types/demanda';
 import { ErroHttp } from '../utils/erro-http';
-import { normalizar } from './demanda.service';
+import { normalizar, obterDemanda } from './demanda.service';
+import { impedirFeriado } from './feriado.service';
+import { podeGerenciar } from '../utils/permissoes';
 
 // As chaves não têm acento nem maiúsculas: "Documentação" e "documentacao" chegam ao mesmo valor.
 const tiposAceitos: Record<string, TipoDemanda> = {
@@ -21,10 +24,6 @@ const prioridadesAceitas: Record<string, PrioridadeDemanda> = {
 
 const LIMITE_TITULO = 150;
 const LIMITE_DESCRICAO = 2000;
-
-// Ainda não existe sessão de login. Até lá, a demanda é criada em nome do Líder de Projeto
-// (o mesmo criador usado nas demandas de teste), a menos que o corpo informe um criadorId válido.
-const CRIADOR_PADRAO = 'USR-002';
 
 // Campo de texto obrigatório: precisa ser string, não pode ficar em branco nem passar do limite.
 function textoObrigatorio(valor: unknown, limite: number, ausente: string, longo: string): string {
@@ -59,13 +58,13 @@ function validarPrazo(prazo: string): void {
   }
 }
 
-export async function criarDemanda(corpo: unknown): Promise<Demanda> {
-  // O servidor valida tudo, pois a requisição pode vir de qualquer cliente e não só das telas.
+// Valida os campos que o cadastro e a edição têm em comum.
+// O servidor valida tudo, pois a requisição pode vir de qualquer cliente e não só das telas.
+// Campos como status, criacao, atualizacao e id podem vir no corpo, mas são ignorados de propósito.
+function validarCampos(corpo: unknown, usuarios: Usuario[]) {
   if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) {
     throw new ErroHttp(400, 'Envie um objeto JSON com os dados da demanda.');
   }
-
-  // Campos como status, criacao, atualizacao e id podem vir no corpo, mas são ignorados de propósito.
   const dados = corpo as Record<string, unknown>;
 
   const titulo = textoObrigatorio(
@@ -89,19 +88,6 @@ export async function criarDemanda(corpo: unknown): Promise<Demanda> {
     throw new ErroHttp(400, 'Prioridade inválida. Use Crítica, Alta, Média ou Baixa.');
   }
 
-  // Busca no banco os projetos e usuários para validar o que foi enviado.
-  const projetos = await listarProjetos();
-  const usuarios = await listarUsuarios();
-
-  // O projeto pode ser informado pelo id (demandtrack-web) ou pelo nome (DemandTrack Web).
-  const projetoInformado = normalizar(textoObrigatorio(dados.projeto, 100, 'Informe o projeto.', 'Projeto inválido.'));
-  const projeto = projetos.find(
-    (item) => normalizar(item.id) === projetoInformado || normalizar(item.nome) === projetoInformado,
-  );
-  if (!projeto) {
-    throw new ErroHttp(400, 'O projeto informado não existe.');
-  }
-
   // O responsável é opcional; quando informado, precisa ser um usuário existente (por id ou nome).
   const responsavelInformado = textoOpcional(dados.responsavel, 'responsavel');
   let responsavel: Usuario | null = null;
@@ -118,21 +104,93 @@ export async function criarDemanda(corpo: unknown): Promise<Demanda> {
   const prazo = textoOpcional(dados.prazo, 'prazo');
   if (prazo !== null) validarPrazo(prazo);
 
-  const criadorInformado = textoOpcional(dados.criadorId, 'criadorId');
-  if (criadorInformado !== null && !usuarios.some((usuario) => usuario.id === criadorInformado)) {
-    throw new ErroHttp(400, 'O criadorId informado não existe.');
-  }
-
-  // Status ("aberta") e datas de criação e atualização não são
-  // enviados: o próprio MySQL preenche com os valores padrão (DEFAULT) da tabela demandas.
-  return inserir({
+  return {
     titulo,
     descricao,
     tipo: tiposAceitos[tipoNormalizado],
     prioridade: prioridadesAceitas[prioridadeNormalizada],
-    projetoId: projeto.id,
-    responsavelId: responsavel ? responsavel.id : null,
-    criadorId: criadorInformado ?? CRIADOR_PADRAO,
+    responsavel,
     prazo,
+  };
+}
+
+// POST /demandas — quem cria é o usuário logado.
+export async function criarDemanda(corpo: unknown, usuario: Usuario): Promise<Demanda> {
+  const usuarios = await listarUsuarios();
+  const campos = validarCampos(corpo, usuarios);
+
+  // O projeto pode ser informado pelo id (demandtrack-web) ou pelo nome (DemandTrack Web).
+  const projetos = await listarProjetos();
+  const projetoInformado = normalizar(textoObrigatorio(
+    (corpo as Record<string, unknown>).projeto, 100, 'Informe o projeto.', 'Projeto inválido.',
+  ));
+  const projeto = projetos.find(
+    (item) => normalizar(item.id) === projetoInformado || normalizar(item.nome) === projetoInformado,
+  );
+  if (!projeto) {
+    throw new ErroHttp(400, 'O projeto informado não existe.');
+  }
+
+  // Só Administrador ou o Líder do projeto podem criar demandas.
+  if (!podeGerenciar(usuario, projeto.id)) {
+    throw new ErroHttp(403, 'Seu perfil não pode cadastrar demandas neste projeto.');
+  }
+
+  // O prazo não pode cair em feriado nacional (consulta a API externa).
+  if (campos.prazo !== null) await impedirFeriado(campos.prazo);
+
+  // Status ("aberta") e datas de criação e atualização não são enviados:
+  // o próprio MySQL preenche com os valores padrão (DEFAULT) da tabela demandas.
+  return inserir({
+    titulo: campos.titulo,
+    descricao: campos.descricao,
+    tipo: campos.tipo,
+    prioridade: campos.prioridade,
+    projetoId: projeto.id,
+    responsavelId: campos.responsavel ? campos.responsavel.id : null,
+    criadorId: usuario.id,
+    prazo: campos.prazo,
   });
+}
+
+// PUT /demandas/:id — edita os dados e registra no histórico o que mudou.
+// O projeto não pode ser trocado, e o status muda por outra rota (PATCH /demandas/:id/status).
+export async function editarDemanda(id: string, corpo: unknown, usuario: Usuario): Promise<Demanda> {
+  const atual = await obterDemanda(id, usuario);
+
+  if (!podeGerenciar(usuario, atual.projetoId)) {
+    throw new ErroHttp(403, 'Seu perfil não pode editar esta demanda.');
+  }
+  if (atual.status === 'concluida' || atual.status === 'cancelada') {
+    throw new ErroHttp(400, 'Demandas concluídas ou canceladas não podem ser editadas.');
+  }
+
+  const usuarios = await listarUsuarios();
+  const campos = validarCampos(corpo, usuarios);
+
+  // Só consulta a API de feriados se o prazo mudou.
+  if (campos.prazo !== null && campos.prazo !== atual.prazo) await impedirFeriado(campos.prazo);
+
+  const responsavelId = campos.responsavel ? campos.responsavel.id : null;
+  await atualizar(id, {
+    titulo: campos.titulo,
+    descricao: campos.descricao,
+    tipo: campos.tipo,
+    prioridade: campos.prioridade,
+    responsavelId,
+    prazo: campos.prazo,
+  });
+
+  // Histórico: grava cada campo relevante que mudou (item 2.2.7 do escopo).
+  if (campos.prioridade !== atual.prioridade) {
+    await registrar(id, usuario.id, 'prioridade', atual.prioridade, campos.prioridade);
+  }
+  if (responsavelId !== atual.responsavelId) {
+    await registrar(id, usuario.id, 'responsavel', atual.responsavel, campos.responsavel ? campos.responsavel.nome : null);
+  }
+  if (campos.prazo !== atual.prazo) {
+    await registrar(id, usuario.id, 'prazo', atual.prazo, campos.prazo);
+  }
+
+  return obterDemanda(id, usuario);
 }

@@ -32,6 +32,12 @@ export async function listarUsuarios(): Promise<Usuario[]> {
   return linhas.map(paraUsuario);
 }
 
+// Usado pelo middleware de autenticação para saber quem está logado.
+export async function buscarPorId(id: string): Promise<Usuario | undefined> {
+  const linhas = await consultar<LinhaUsuario[]>(SELECT_USUARIOS + ' WHERE u.id = ? GROUP BY u.id', [id]);
+  return linhas.length > 0 ? paraUsuario(linhas[0]) : undefined;
+}
+
 // Login: procura o usuário com este e-mail E esta senha.
 // SHA2(?, 256) calcula no MySQL o hash da senha digitada e compara com o hash gravado.
 export async function buscarPorEmailESenha(email: string, senha: string): Promise<Usuario | undefined> {

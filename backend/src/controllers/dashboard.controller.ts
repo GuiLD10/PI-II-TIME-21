@@ -1,3 +1,4 @@
+// Autor: Marcelo França Michelino de Oliveira — respostas HTTP da tela de dashboard.
 import { Request, Response } from 'express';
 import { carregarDashboard } from '../services/dashboard.service';
 import { Dashboard } from '../types/dashboard';
@@ -8,7 +9,7 @@ import { Dashboard } from '../types/dashboard';
 // GET /api/dashboard — dados consolidados da tela de dashboard
 export async function obterDashboard(_req: Request, res: Response): Promise<void> {
   try {
-    res.status(200).json(await carregarDashboard());
+    res.status(200).json(await carregarDashboard(res.locals.usuario));
   } catch (erro) {
     console.error('Erro ao montar o dashboard:', erro);
     res.status(500).json({ erro: 'Não foi possível carregar os dados do dashboard.' });
@@ -20,7 +21,7 @@ export async function obterDashboard(_req: Request, res: Response): Promise<void
 export function obterSecao(secao: Exclude<keyof Dashboard, 'hoje'>) {
   return async (_req: Request, res: Response): Promise<void> => {
     try {
-      const dashboard = await carregarDashboard();
+      const dashboard = await carregarDashboard(res.locals.usuario);
       res.status(200).json({ hoje: dashboard.hoje, [secao]: dashboard[secao] });
     } catch (erro) {
       console.error(`Erro ao montar a seção "${secao}" do dashboard:`, erro);

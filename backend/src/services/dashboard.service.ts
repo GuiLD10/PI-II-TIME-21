@@ -1,7 +1,9 @@
+// Autor: Marcelo França Michelino de Oliveira — cálculo dos indicadores da tela de dashboard.
 import { listarTodas } from '../repositories/demanda.repository';
 import { listarProjetos } from '../repositories/projeto.repository';
 import { Demanda, PrioridadeDemanda, StatusDemanda, TipoDemanda } from '../types/demanda';
-import { Projeto } from '../types/dados';
+import { Projeto, Usuario } from '../types/dados';
+import { podeVerProjeto } from '../utils/permissoes';
 import {
   CargaResponsavel,
   Dashboard,
@@ -12,6 +14,7 @@ import {
 
 const STATUS: StatusDemanda[] = ['aberta', 'andamento', 'revisao', 'concluida', 'cancelada'];
 const TIPOS: TipoDemanda[] = ['tarefa', 'defeito', 'melhoria', 'documentacao'];
+const PRIORIDADES: PrioridadeDemanda[] = ['critica', 'alta', 'media', 'baixa'];
 
 // Peso usado para ordenar por prioridade (maior = mais urgente)
 const PESO_PRIORIDADE: Record<PrioridadeDemanda, number> = {
@@ -167,6 +170,7 @@ export function montarDashboard(
     },
     porStatus: distribuir(STATUS, total, (d) => d.status, demandas),
     porTipo: distribuir(TIPOS, total, (d) => d.tipo, demandas),
+    porPrioridade: distribuir(PRIORIDADES, total, (d) => d.prioridade, demandas),
     porResponsavel: cargaPorResponsavel(abertas),
     porProjeto: situacaoPorProjeto(comPrazo, projetos),
     proximosPrazos,
@@ -175,9 +179,10 @@ export function montarDashboard(
 }
 
 // Busca no MySQL as demandas e os projetos e monta o dashboard.
+// Cada usuário só vê os números dos projetos que pode ver (Administrador vê todos).
 // O cálculo continua todo em montarDashboard; esta função só carrega os dados do banco.
-export async function carregarDashboard(): Promise<Dashboard> {
-  const demandas = await listarTodas();
-  const projetos = await listarProjetos();
+export async function carregarDashboard(usuario: Usuario): Promise<Dashboard> {
+  const demandas = (await listarTodas()).filter((d) => podeVerProjeto(usuario, d.projetoId));
+  const projetos = (await listarProjetos()).filter((p) => podeVerProjeto(usuario, p.id));
   return montarDashboard(demandas, dataDeHoje(), projetos);
 }

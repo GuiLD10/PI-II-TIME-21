@@ -1,3 +1,4 @@
+// Autor: Guilherme Lange Dallora — ponto de entrada: carrega o .env e inicia o servidor Express.
 import dotenv from 'dotenv';
 
 // Carrega as variáveis de ambiente do arquivo .env
