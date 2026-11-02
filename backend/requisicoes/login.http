@@ -4,6 +4,8 @@
 
 ### Listar os usuários — esperado: 200, sem nenhuma senha
 GET http://localhost:3000/usuarios
+# Só usuários logados consultam a lista: o cabeçalho informa quem está logado (USR-001).
+X-Usuario-Id: USR-001
 
 ### Login válido — esperado: 200, com os dados e o perfil Membro da Equipe
 POST http://localhost:3000/login

@@ -4,35 +4,50 @@
 ### Clique em "Send Request" acima de cada requisição.
 
 @host = http://localhost:3000
+# Usuário logado enviado no cabeçalho X-Usuario-Id (USR-001 = Administrador).
+@usuario = USR-001
 
 ### 1. Dashboard completo (200) — é o que a tela dashboard.html usa
 GET {{host}}/api/dashboard
+X-Usuario-Id: {{usuario}}
 
 ### 2. Resumo: total, em aberto, em andamento, em revisão, concluídas, críticas, atrasadas e que vencem em 7 dias (200)
 GET {{host}}/api/dashboard/resumo
+X-Usuario-Id: {{usuario}}
 
 ### 3. Quantidade e percentual por status (200)
 GET {{host}}/api/dashboard/status
+X-Usuario-Id: {{usuario}}
 
 ### 4. Quantidade e percentual por tipo (200)
 GET {{host}}/api/dashboard/tipos
+X-Usuario-Id: {{usuario}}
+
+### 4.1. Quantidade e percentual por prioridade (200)
+GET {{host}}/api/dashboard/prioridades
+X-Usuario-Id: {{usuario}}
 
 ### 5. Carga por responsável: em aberto e atrasadas de cada pessoa (200)
 GET {{host}}/api/dashboard/responsaveis
+X-Usuario-Id: {{usuario}}
 
 ### 6. Situação de cada projeto (200)
 GET {{host}}/api/dashboard/projetos
+X-Usuario-Id: {{usuario}}
 
 ### 7. Os 5 próximos prazos que ainda não venceram (200)
 GET {{host}}/api/dashboard/prazos
+X-Usuario-Id: {{usuario}}
 
 ### 8. Demandas que pedem atenção: atrasadas primeiro, depois críticas e altas em dia (200)
 GET {{host}}/api/dashboard/atencao
+X-Usuario-Id: {{usuario}}
 
 ### ---------- Integração com o cadastro ----------
 
 ### 9. Cadastra uma demanda crítica sem prazo (201)...
 POST {{host}}/demandas
+X-Usuario-Id: {{usuario}}
 Content-Type: application/json
 
 {
@@ -45,8 +60,10 @@ Content-Type: application/json
 
 ### 10. ...e o resumo passa a contar mais uma em "total" e em "criticasEmAberto" (200)
 GET {{host}}/api/dashboard/resumo
+X-Usuario-Id: {{usuario}}
 
 ### ---------- Erro ----------
 
 ### 11. Seção inexistente (404)
 GET {{host}}/api/dashboard/inexistente
+X-Usuario-Id: {{usuario}}

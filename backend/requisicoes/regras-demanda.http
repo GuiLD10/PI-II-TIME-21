@@ -1,0 +1,90 @@
+### Autor: Bruno Arias Alves Cruz
+### Demonstração das regras da Reunião 5: edição, status, cancelamento, histórico, perfis e feriado.
+### Use com a extensão REST Client do VS Code, com o banco e o servidor rodando.
+### Usuários: USR-001 Administrador | USR-002 Líder | USR-004 Membro | USR-005 Membro (só projeto Web)
+
+@host = http://localhost:3000
+
+### ---------- Login obrigatório ----------
+
+### 1. Sem o cabeçalho X-Usuario-Id: 401 "Faça login para continuar."
+GET {{host}}/demandas
+
+### ---------- Ciclo de vida do status ----------
+
+### 2. Líder move DEM-0198 de Aberta para Em andamento (200)
+PATCH {{host}}/demandas/DEM-0198/status
+X-Usuario-Id: USR-002
+Content-Type: application/json
+
+{ "status": "andamento" }
+
+### 3. Concluir direto de Em andamento não é permitido (400)
+PATCH {{host}}/demandas/DEM-0198/status
+X-Usuario-Id: USR-002
+Content-Type: application/json
+
+{ "status": "concluida" }
+
+### 4. Membro tenta cancelar (403: o perfil não permite)
+PATCH {{host}}/demandas/DEM-0234/status
+X-Usuario-Id: USR-004
+Content-Type: application/json
+
+{ "status": "cancelada" }
+
+### 5. Membro leva a própria demanda (DEM-0234) de Em andamento para Em revisão (200)
+PATCH {{host}}/demandas/DEM-0234/status
+X-Usuario-Id: USR-004
+Content-Type: application/json
+
+{ "status": "revisao" }
+
+### 6. Líder cancela a DEM-0198 (200). Ela não é apagada: só muda para "cancelada".
+PATCH {{host}}/demandas/DEM-0198/status
+X-Usuario-Id: USR-002
+Content-Type: application/json
+
+{ "status": "cancelada" }
+
+### ---------- Edição e histórico ----------
+
+### 7. Administrador muda prioridade, responsável e prazo da DEM-0237 (200)
+PUT {{host}}/demandas/DEM-0237
+X-Usuario-Id: USR-001
+Content-Type: application/json
+
+{
+  "titulo": "Criar tela de listagem de projetos",
+  "descricao": "Criar a tela de projetos que o menu lateral já referencia.",
+  "tipo": "Tarefa",
+  "prioridade": "Alta",
+  "responsavel": "USR-004",
+  "prazo": "2026-12-18"
+}
+
+### 8. Histórico da DEM-0237: quem alterou o quê (200)
+GET {{host}}/demandas/DEM-0237/historico
+X-Usuario-Id: USR-001
+
+### ---------- Feriado nacional (API externa BrasilAPI) ----------
+
+### 9. Prazo no Natal é recusado (400)
+POST {{host}}/demandas
+X-Usuario-Id: USR-001
+Content-Type: application/json
+
+{
+  "titulo": "Entrega no Natal",
+  "descricao": "O prazo cai em um feriado nacional.",
+  "tipo": "Tarefa",
+  "prioridade": "Alta",
+  "projeto": "demandtrack-web",
+  "prazo": "2026-12-25"
+}
+
+### ---------- Visibilidade por projeto ----------
+
+### 10. USR-005 só participa do projeto Web: a DEM-0198 (projeto API) dá 403
+GET {{host}}/demandas/DEM-0198
+X-Usuario-Id: USR-005

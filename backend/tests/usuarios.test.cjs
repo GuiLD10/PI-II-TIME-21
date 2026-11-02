@@ -5,6 +5,10 @@
 const { before, after, test } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
+
+// Todas as rotas (menos o login) exigem usuário logado: os testes entram como Administrador (USR-001).
+const fetch = (url, opcoes = {}) =>
+  globalThis.fetch(url, { ...opcoes, headers: { 'X-Usuario-Id': 'USR-001', ...opcoes.headers } });
 const app = require('../dist/app').default;
 
 let servidor;

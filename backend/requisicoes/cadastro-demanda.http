@@ -3,16 +3,20 @@
 ### Use com a extensão REST Client ou Thunder Client do VS Code, com o servidor rodando (npm run dev).
 
 @host = http://localhost:3000
+# Usuário logado enviado no cabeçalho X-Usuario-Id (USR-001 = Administrador).
+@usuario = USR-001
 
 ### ---------- GET /projetos ----------
 
 ### 1. Lista os projetos pré-cadastrados (200)
 GET {{host}}/projetos
+X-Usuario-Id: {{usuario}}
 
 ### ---------- POST /demandas: situações válidas ----------
 
 ### 2. Cadastro completo (201). Status e datas são definidos pelo servidor.
 POST {{host}}/demandas
+X-Usuario-Id: {{usuario}}
 Content-Type: application/json
 
 {
@@ -27,6 +31,7 @@ Content-Type: application/json
 
 ### 3. Cadastro sem responsável e sem prazo (201): os dois ficam null
 POST {{host}}/demandas
+X-Usuario-Id: {{usuario}}
 Content-Type: application/json
 
 {
@@ -39,6 +44,7 @@ Content-Type: application/json
 
 ### 4. Campos automáticos ignoram o que vier na requisição (201: status "aberta", datas de hoje)
 POST {{host}}/demandas
+X-Usuario-Id: {{usuario}}
 Content-Type: application/json
 
 {
@@ -56,6 +62,7 @@ Content-Type: application/json
 
 ### 5. Título ausente
 POST {{host}}/demandas
+X-Usuario-Id: {{usuario}}
 Content-Type: application/json
 
 {
@@ -67,6 +74,7 @@ Content-Type: application/json
 
 ### 6. Tipo inválido
 POST {{host}}/demandas
+X-Usuario-Id: {{usuario}}
 Content-Type: application/json
 
 {
@@ -79,6 +87,7 @@ Content-Type: application/json
 
 ### 7. Prioridade inválida
 POST {{host}}/demandas
+X-Usuario-Id: {{usuario}}
 Content-Type: application/json
 
 {
@@ -91,6 +100,7 @@ Content-Type: application/json
 
 ### 8. Projeto inexistente
 POST {{host}}/demandas
+X-Usuario-Id: {{usuario}}
 Content-Type: application/json
 
 {
@@ -103,6 +113,7 @@ Content-Type: application/json
 
 ### 9. Responsável inexistente
 POST {{host}}/demandas
+X-Usuario-Id: {{usuario}}
 Content-Type: application/json
 
 {
@@ -116,6 +127,7 @@ Content-Type: application/json
 
 ### 10. Prazo com formato inválido (o correto é AAAA-MM-DD)
 POST {{host}}/demandas
+X-Usuario-Id: {{usuario}}
 Content-Type: application/json
 
 {
@@ -129,6 +141,7 @@ Content-Type: application/json
 
 ### 11. Data que não existe
 POST {{host}}/demandas
+X-Usuario-Id: {{usuario}}
 Content-Type: application/json
 
 {
@@ -142,3 +155,4 @@ Content-Type: application/json
 
 ### 12. Confere que a demanda criada aparece na listagem
 GET {{host}}/demandas?ordenarPor=criacao&ordem=desc
+X-Usuario-Id: {{usuario}}

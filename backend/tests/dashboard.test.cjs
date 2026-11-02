@@ -5,6 +5,10 @@
 const { before, after, test } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
+
+// Todas as rotas (menos o login) exigem usuário logado: os testes entram como Administrador (USR-001).
+const fetch = (url, opcoes = {}) =>
+  globalThis.fetch(url, { ...opcoes, headers: { 'X-Usuario-Id': 'USR-001', ...opcoes.headers } });
 const app = require('../dist/app').default;
 const { montarDashboard, carregarDashboard } = require('../dist/services/dashboard.service');
 
@@ -199,7 +203,9 @@ test('GET /api/dashboard responde com o mesmo cálculo feito com os dados do ban
   assert.equal(resposta.status, 200);
 
   const corpo = await resposta.json();
-  assert.deepEqual(corpo, JSON.parse(JSON.stringify(await carregarDashboard())));
+  // Mesmo cálculo feito direto pelo service, como Administrador (que vê todos os projetos).
+  const admin = { id: 'USR-001', perfil: 'Administrador', projetoIds: [] };
+  assert.deepEqual(corpo, JSON.parse(JSON.stringify(await carregarDashboard(admin))));
   assert.match(corpo.hoje, /^\d{4}-\d{2}-\d{2}$/);
 
   // As contagens por status somam o total, e a carga por responsável soma as em aberto
@@ -212,18 +218,26 @@ test('GET /api/dashboard responde com o mesmo cálculo feito com os dados do ban
 test('demanda cadastrada pelo POST /demandas aparece no dashboard', async () => {
   const antes = await (await fetch(endereco + '/api/dashboard')).json();
 
-  const cadastro = await fetch(endereco + '/demandas', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      titulo: 'Demanda criada no teste do dashboard',
-      descricao: 'Confere a integração entre cadastro e dashboard.',
-      tipo: 'Defeito',
-      prioridade: 'Crítica',
-      projeto: 'demandtrack-web',
-      prazo: antes.hoje, // vence hoje: sempre entra nos próximos prazos
-    }),
-  });
+  // O prazo vence hoje (sempre entra nos próximos prazos). Se hoje for feriado nacional,
+  // a API recusa o prazo (400) e o teste tenta o dia seguinte.
+  let cadastro;
+  for (let dias = 0; dias < 3; dias++) {
+    const prazo = new Date(antes.hoje + 'T12:00:00Z');
+    prazo.setUTCDate(prazo.getUTCDate() + dias);
+    cadastro = await fetch(endereco + '/demandas', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        titulo: 'Demanda criada no teste do dashboard',
+        descricao: 'Confere a integração entre cadastro e dashboard.',
+        tipo: 'Defeito',
+        prioridade: 'Crítica',
+        projeto: 'demandtrack-web',
+        prazo: prazo.toISOString().slice(0, 10),
+      }),
+    });
+    if (cadastro.status !== 400) break;
+  }
   assert.equal(cadastro.status, 201);
   const criada = (await cadastro.json()).dados;
 
