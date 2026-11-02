@@ -1,11 +1,11 @@
 /**
  * Autor: Mateus Giroto Mergulhão
- * Consulta dos projetos pré-cadastrados nos dados de teste em memória.
+ * Consulta dos projetos pré-cadastrados.
  */
-import { projetos } from '../data/dados-teste';
+// Os projetos agora vêm do MySQL (projeto.repository).
+import { listarProjetos as listarDoBanco } from '../repositories/projeto.repository';
 import { Projeto } from '../types/dados';
 
-export function listarProjetos(): Projeto[] {
-  // Devolve cópias, para quem chamar não alterar a lista original por engano.
-  return projetos.map((projeto) => ({ ...projeto }));
+export async function listarProjetos(): Promise<Projeto[]> {
+  return listarDoBanco();
 }

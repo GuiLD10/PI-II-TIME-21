@@ -16,7 +16,7 @@ export interface Projeto {
 }
 
 export interface Comentario {
-  id: string;
+  id: number; // gerado pelo AUTO_INCREMENT do MySQL
   demandaId: string;
   usuarioId: string;
   texto: string;

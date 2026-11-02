@@ -6,7 +6,8 @@ import { Request, Response } from 'express';
 import { criarDemanda } from '../services/demanda-cadastro.service';
 
 // POST /demandas — se houver erro, ErroHttp (400) é tratado pelo middleware já existente em app.ts.
-export function cadastrar(req: Request, res: Response): void {
-  const demanda = criarDemanda(req.body);
+// Async: espera a demanda ser gravada no banco.
+export async function cadastrar(req: Request, res: Response): Promise<void> {
+  const demanda = await criarDemanda(req.body);
   res.status(201).json({ dados: demanda });
 }

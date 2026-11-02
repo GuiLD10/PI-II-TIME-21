@@ -19,6 +19,8 @@ before(async () => {
 
 after(async () => {
   if (servidor) await new Promise((resolve) => servidor.close(resolve));
+  // Fecha as conexões com o MySQL para o teste terminar.
+  await require('../dist/database/conexao').encerrarConexao();
 });
 
 // Reutiliza a mesma requisição nos diferentes cenários de login.
