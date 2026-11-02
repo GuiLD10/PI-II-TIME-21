@@ -14,7 +14,8 @@ const prioridades = ['critica', 'alta', 'media', 'baixa'];
 const tipos = ['tarefa', 'defeito', 'melhoria', 'documentacao'];
 const camposOrdenacao = ['prioridade', 'criacao', 'prazo', 'status'];
 
-export function listarDemandas(query: Record<string, unknown>) {
+// Async: as demandas agora são lidas do MySQL antes de filtrar.
+export async function listarDemandas(query: Record<string, unknown>) {
   // Rejeita parâmetros repetidos, arrays e objetos para evitar filtros ambíguos.
   const parametro = (nome: string, padrao = ''): string => {
     const valor = query[nome];
@@ -38,7 +39,7 @@ export function listarDemandas(query: Record<string, unknown>) {
   if (!camposOrdenacao.includes(ordenarPor)) throw new ErroHttp(400, 'Ordenação inválida. Use prioridade, criacao, prazo ou status.');
   if (!['asc', 'desc'].includes(ordem)) throw new ErroHttp(400, 'Ordem inválida. Use asc ou desc.');
 
-  const dados = listarTodas().filter((demanda) =>
+  const dados = (await listarTodas()).filter((demanda) =>
     (!status || demanda.status === status) &&
     (!prioridade || demanda.prioridade === prioridade) &&
     (!tipo || demanda.tipo === tipo) &&
@@ -67,8 +68,8 @@ export function listarDemandas(query: Record<string, unknown>) {
   return { dados, total: dados.length };
 }
 
-export function obterDemanda(id: string) {
-  const demanda = buscarPorId(id);
+export async function obterDemanda(id: string) {
+  const demanda = await buscarPorId(id);
   if (!demanda) throw new ErroHttp(404, 'Demanda não encontrada.');
   return demanda;
 }

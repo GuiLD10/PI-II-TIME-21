@@ -2,7 +2,9 @@
  * Autor: Mateus Giroto Mergulhão
  * Regras do cadastro de demandas (POST /demandas): validação no servidor e campos automáticos.
  */
-import { projetos, usuarios } from '../data/dados-teste';
+// Projetos e usuários agora vêm do MySQL.
+import { listarProjetos } from '../repositories/projeto.repository';
+import { listarUsuarios } from '../repositories/usuario.repository';
 import { inserir } from '../repositories/demanda.repository';
 import { Usuario } from '../types/dados';
 import { Demanda, PrioridadeDemanda, TipoDemanda } from '../types/demanda';
@@ -57,12 +59,7 @@ function validarPrazo(prazo: string): void {
   }
 }
 
-// Data de hoje no formato AAAA-MM-DD, no fuso de São Paulo (toISOString usaria UTC e viraria o dia às 21h).
-function hoje(): string {
-  return new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
-}
-
-export function criarDemanda(corpo: unknown): Demanda {
+export async function criarDemanda(corpo: unknown): Promise<Demanda> {
   // O servidor valida tudo, pois a requisição pode vir de qualquer cliente e não só das telas.
   if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) {
     throw new ErroHttp(400, 'Envie um objeto JSON com os dados da demanda.');
@@ -91,6 +88,10 @@ export function criarDemanda(corpo: unknown): Demanda {
   if (!Object.hasOwn(prioridadesAceitas, prioridadeNormalizada)) {
     throw new ErroHttp(400, 'Prioridade inválida. Use Crítica, Alta, Média ou Baixa.');
   }
+
+  // Busca no banco os projetos e usuários para validar o que foi enviado.
+  const projetos = await listarProjetos();
+  const usuarios = await listarUsuarios();
 
   // O projeto pode ser informado pelo id (demandtrack-web) ou pelo nome (DemandTrack Web).
   const projetoInformado = normalizar(textoObrigatorio(dados.projeto, 100, 'Informe o projeto.', 'Projeto inválido.'));
@@ -122,21 +123,16 @@ export function criarDemanda(corpo: unknown): Demanda {
     throw new ErroHttp(400, 'O criadorId informado não existe.');
   }
 
-  // Status e datas são sempre definidos aqui, no servidor, ignorando o que veio na requisição.
-  const dataAtual = hoje();
+  // Status ("aberta") e datas de criação e atualização não são
+  // enviados: o próprio MySQL preenche com os valores padrão (DEFAULT) da tabela demandas.
   return inserir({
     titulo,
     descricao,
     tipo: tiposAceitos[tipoNormalizado],
     prioridade: prioridadesAceitas[prioridadeNormalizada],
-    status: 'aberta',
-    projeto: projeto.nome,
     projetoId: projeto.id,
-    responsavel: responsavel ? responsavel.nome : null,
     responsavelId: responsavel ? responsavel.id : null,
     criadorId: criadorInformado ?? CRIADOR_PADRAO,
-    criacao: dataAtual,
-    atualizacao: dataAtual,
     prazo,
   });
 }

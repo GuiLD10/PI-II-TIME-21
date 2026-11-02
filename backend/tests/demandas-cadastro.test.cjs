@@ -19,6 +19,8 @@ before(async () => {
 
 after(async () => {
   if (servidor) await new Promise((resolve) => servidor.close(resolve));
+  // Fecha as conexões com o MySQL para o teste terminar.
+  await require('../dist/database/conexao').encerrarConexao();
 });
 
 // Corpo válido mínimo; cada teste muda só o campo que quer conferir.
@@ -55,7 +57,8 @@ test('GET /projetos lista os projetos pré-cadastrados', async () => {
   assert.equal(resposta.status, 200);
   assert.equal(corpo.total, 2);
   assert.equal(corpo.dados.length, corpo.total);
-  assert.deepEqual(corpo.dados.map((projeto) => projeto.id), ['demandtrack-web', 'demandtrack-api']);
+  // Os projetos vêm do banco em ordem alfabética de nome.
+  assert.deepEqual(corpo.dados.map((projeto) => projeto.id), ['demandtrack-api', 'demandtrack-web']);
   corpo.dados.forEach((projeto) => {
     assert.deepEqual(Object.keys(projeto).sort(), ['descricao', 'id', 'liderId', 'nome']);
   });

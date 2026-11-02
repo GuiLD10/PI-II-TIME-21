@@ -1,5 +1,5 @@
 import { listarTodas } from '../repositories/demanda.repository';
-import { listarProjetos } from './projeto.service';
+import { listarProjetos } from '../repositories/projeto.repository';
 import { Demanda, PrioridadeDemanda, StatusDemanda, TipoDemanda } from '../types/demanda';
 import { Projeto } from '../types/dados';
 import {
@@ -124,9 +124,9 @@ function situacaoPorProjeto(demandas: DemandaComPrazo[], projetos: Projeto[]): S
  * `hoje` e `projetos` podem ser informados para os testes não dependerem da data atual.
  */
 export function montarDashboard(
-  demandas: Demanda[] = listarTodas(),
-  hoje: string = dataDeHoje(),
-  projetos: Projeto[] = listarProjetos(),
+  demandas: Demanda[],
+  hoje: string,
+  projetos: Projeto[],
 ): Dashboard {
   const total = demandas.length;
 
@@ -172,4 +172,12 @@ export function montarDashboard(
     proximosPrazos,
     atencao,
   };
+}
+
+// Busca no MySQL as demandas e os projetos e monta o dashboard.
+// O cálculo continua todo em montarDashboard; esta função só carrega os dados do banco.
+export async function carregarDashboard(): Promise<Dashboard> {
+  const demandas = await listarTodas();
+  const projetos = await listarProjetos();
+  return montarDashboard(demandas, dataDeHoje(), projetos);
 }

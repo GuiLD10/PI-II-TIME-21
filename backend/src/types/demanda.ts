@@ -23,3 +23,8 @@ export interface Demanda {
   atualizacao: string;
   prazo: string | null; // AAAA-MM-DD
 }
+
+// Dados que o cadastro envia ao banco.
+// Os outros campos (id, status e datas) são definidos pelo repository e pelo MySQL.
+export type NovaDemanda = Pick<Demanda,
+  'titulo' | 'descricao' | 'tipo' | 'prioridade' | 'projetoId' | 'responsavelId' | 'criadorId' | 'prazo'>;

@@ -40,7 +40,7 @@ O projeto consiste no desenvolvimento de um Sistema de Acompanhamento de Demanda
 - Node.js
 - TypeScript
 - Express
-- MySQL ou Oracle
+- MySQL 8
 - Git
 - GitHub
 - GitHub Projects
@@ -50,9 +50,62 @@ O backend usa **Node.js 24 LTS**, TypeScript e Express. A versão está indicada
 [site oficial do Node.js](https://nodejs.org/en/download/) ou use `nvm install 24`
 e `nvm use 24`, caso já tenha um gerenciador de versões.
 
+### Banco de dados (MySQL)
+
+Responsável: Bruno Arias Alves Cruz.
+
+Todos os dados da API (usuários, projetos, demandas, comentários e histórico)
+ficam num banco **MySQL 8**. Os scripts estão na pasta `database/`:
+
+| Arquivo | O que faz |
+|---|---|
+| `database/01-criar-tabelas.sql` | Cria o banco `demandtrack` e as tabelas `usuarios`, `projetos`, `usuario_projeto`, `demandas`, `comentarios` e `historico` |
+| `database/02-carga-inicial.sql` | Cadastra os usuários dos três perfis, os projetos, demandas de exemplo, comentários e histórico |
+
+Nenhuma tabela usa exclusão física: demandas são canceladas mudando o status, e o
+histórico só recebe novas linhas.
+
+**Opção 1 — com Docker (mais simples).** Com o
+[Docker Desktop](https://www.docker.com/products/docker-desktop/) aberto, na raiz do repositório:
+
+```bash
+docker compose up -d
+```
+
+Na primeira vez, o MySQL cria o banco e executa os dois scripts sozinho. Para
+apagar tudo e recriar o banco com os dados iniciais:
+
+```bash
+docker compose down
+docker compose up -d
+```
+
+Os testes automáticos (`npm test`) também usam este banco, então o MySQL precisa
+estar rodando. Eles cadastram demandas de teste: antes de uma apresentação, recrie
+o banco com os dois comandos acima.
+
+**Opção 2 — MySQL instalado no computador.** Execute os dois scripts, em ordem,
+no MySQL Workbench (ou no terminal com `mysql -u root -p < database/01-criar-tabelas.sql`
+e depois `mysql -u root -p < database/02-carga-inicial.sql`).
+
+**Conexão da API com o banco.** Copie `backend/.env.example` para `backend/.env`
+e ajuste usuário e senha, se forem diferentes. Os valores padrão (`root`/`root`,
+porta `3306`) já funcionam com o Docker.
+
+| Variável | Padrão | Significado |
+|---|---|---|
+| `DB_HOST` | `localhost` | Endereço do MySQL |
+| `DB_PORT` | `3306` | Porta do MySQL |
+| `DB_USER` | `root` | Usuário do banco |
+| `DB_PASSWORD` | `root` | Senha do banco |
+| `DB_NAME` | `demandtrack` | Nome do banco |
+
+A conexão fica em `backend/src/database/conexao.ts`, e todo o SQL da API fica na
+pasta `backend/src/repositories/`.
+
 ### Instalação e execução
 
-Na raiz do repositório:
+Com o banco já rodando (veja a seção acima), na raiz do repositório:
 
 ```bash
 cd backend
@@ -63,8 +116,8 @@ npm run dev
 No PowerShell, se houver bloqueio do arquivo `npm.ps1`, use `npm.cmd` no lugar
 de `npm`, por exemplo: `npm.cmd run dev` e `npm.cmd test`.
 
-O arquivo `.env` é opcional por enquanto: sem ele, o servidor usa a porta `3000`.
-Para personalizar a porta e o ambiente, copie `backend/.env.example` para
+Sem o arquivo `.env`, o servidor usa a porta `3000` e os dados de conexão padrão
+do Docker. Para personalizar, copie `backend/.env.example` para
 `backend/.env`. No PowerShell, dentro de `backend`:
 
 ```powershell
@@ -82,9 +135,9 @@ npm start
 
 Responsável: Bruno Arias Alves Cruz.
 
-Os dados ficam em memória. A rota recebe e-mail e senha, confere as contas de
-teste e retorna o usuário com seu perfil. As senhas fictícias ficam separadas
-dos dados públicos e não são devolvidas pela API.
+Os usuários ficam na tabela `usuarios` do MySQL. A rota recebe e-mail e senha,
+confere no banco e retorna o usuário com seu perfil. O banco guarda só o hash
+SHA-256 da senha, e a senha nunca é devolvida pela API.
 
 | Método | Rota | Resultado |
 |---|---|---|
@@ -128,16 +181,14 @@ npm test
 
 Esta é a conferência inicial de credenciais exigida nesta etapa: não cria sessão,
 token ou bloqueio das outras rotas. O campo “Lembrar de mim” e o envio de e-mails
-de recuperação continuam pendentes. A comparação direta das senhas fictícias é
-apenas para os testes em memória; não deve ser usada com senhas reais.
+de recuperação continuam pendentes.
 
 ### Cadastro de demandas e projetos — Reunião 4
 
 Responsável: Mateus Giroto Mergulhão.
 
-Os dados ficam em memória, na mesma base usada pelo dashboard e pela listagem:
-uma demanda cadastrada aparece em `GET /demandas` e no dashboard até o servidor
-ser reiniciado.
+Os dados ficam na tabela `demandas` do MySQL, a mesma usada pelo dashboard e pela
+listagem: uma demanda cadastrada aparece em `GET /demandas` e no dashboard.
 
 | Método | Rota | Resultado |
 |---|---|---|
@@ -200,7 +251,7 @@ fica para as próximas etapas.
 Responsável: Marcelo França Michelino de Oliveira.
 
 `GET /api/dashboard` devolve os dados da tela `frontend/pages/dashboard.html`,
-calculados a partir da mesma base em memória da listagem e do cadastro. Os
+calculados a partir das mesmas demandas do MySQL usadas pela listagem e pelo cadastro. Os
 prazos são comparados com a data de hoje no fuso de São Paulo.
 
 | Campo | Conteúdo |

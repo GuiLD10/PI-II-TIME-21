@@ -6,7 +6,7 @@ const { before, after, test } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const app = require('../dist/app').default;
-const { montarDashboard } = require('../dist/services/dashboard.service');
+const { montarDashboard, carregarDashboard } = require('../dist/services/dashboard.service');
 
 let servidor;
 let endereco;
@@ -20,6 +20,8 @@ before(async () => {
 
 after(async () => {
   if (servidor) await new Promise((resolve) => servidor.close(resolve));
+  // Fecha as conexões com o MySQL para o teste terminar.
+  await require('../dist/database/conexao').encerrarConexao();
 });
 
 // Data fixa nos cálculos de prazo, para o resultado não depender do dia em que o teste roda.
@@ -192,12 +194,12 @@ test('situação por projeto lista todos os projetos e calcula o progresso sem c
   ]);
 });
 
-test('GET /api/dashboard responde com o mesmo cálculo da base em memória', async () => {
+test('GET /api/dashboard responde com o mesmo cálculo feito com os dados do banco', async () => {
   const resposta = await fetch(endereco + '/api/dashboard');
   assert.equal(resposta.status, 200);
 
   const corpo = await resposta.json();
-  assert.deepEqual(corpo, JSON.parse(JSON.stringify(montarDashboard(undefined, corpo.hoje))));
+  assert.deepEqual(corpo, JSON.parse(JSON.stringify(await carregarDashboard())));
   assert.match(corpo.hoje, /^\d{4}-\d{2}-\d{2}$/);
 
   // As contagens por status somam o total, e a carga por responsável soma as em aberto
