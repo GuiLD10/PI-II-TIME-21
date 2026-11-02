@@ -21,7 +21,6 @@
       <div class="logo"><span class="dot"></span>DemandTrack</div>
       <a href="dashboard.html" class="nav-item"><span class="ic"></span>Dashboard</a>
       <a href="demandas.html" class="nav-item active"><span class="ic"></span>Demandas</a>
-      <a href="projetos.html" class="nav-item"><span class="ic"></span>Projetos</a>
     </aside>
     <main class="app-main">
       <div class="app-topbar">
@@ -44,8 +43,9 @@
               <div class="demand-badges" id="demanda-badges"></div>
             </div>
             <div class="demand-header-actions">
-              <button class="btn btn-secondary" id="btn-editar" disabled title="Edição indisponível">Editar</button>
-              <button class="btn btn-danger" id="btn-cancelar" disabled title="Cancelamento indisponível">Cancelar demanda</button>
+              <!-- Os botões só aparecem para quem tem permissão (o JS decide com a resposta da API). -->
+              <button class="btn btn-secondary" id="btn-editar" hidden>Editar</button>
+              <button class="btn btn-danger" id="btn-cancelar" hidden>Cancelar demanda</button>
             </div>
           </div>
 
@@ -63,8 +63,7 @@
                 <div id="comentarios-lista" aria-live="polite"></div>
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-recarregar-comentarios" hidden>Recarregar comentários</button>
                 <form class="comment-form" id="form-comentario">
-                  <label for="comentario-usuario">Autor do comentário</label>
-                  <select id="comentario-usuario" required disabled><option value="">Selecione um usuário</option></select>
+                  <!-- O autor do comentário é o usuário logado. -->
                   <label for="novo-comentario">Novo comentário</label>
                   <textarea id="novo-comentario" placeholder="Escreva um comentário…" required disabled></textarea>
                   <p id="comentario-mensagem" role="status" aria-live="polite"></p>
@@ -75,14 +74,9 @@
               </section>
 
               <section class="detail-section">
-                <div class="detail-section-header"><h2>Histórico de alterações</h2><span class="count">1</span></div>
-                <div class="history-item">
-                  <div class="history-icon">✦</div>
-                  <div class="history-content">
-                    <div class="history-text" id="demanda-criador"></div>
-                    <div class="history-date" id="historico-criacao"></div>
-                  </div>
-                </div>
+                <div class="detail-section-header"><h2>Histórico de alterações</h2><span class="count" id="historico-count">—</span></div>
+                <!-- Preenchido pelo JS com GET /demandas/:id/historico -->
+                <div id="historico-lista" aria-live="polite"></div>
               </section>
             </div>
 
@@ -107,9 +101,14 @@
               <div class="sidebar-card">
                 <div class="sidebar-card-header">Ações</div>
                 <div class="sidebar-card-body">
-                  <button class="btn btn-secondary btn-sm" id="btn-alterar-status" disabled>Alterar status</button>
-                  <button class="btn btn-secondary btn-sm" id="btn-alterar-responsavel" disabled>Alterar responsável</button>
-                  <button class="btn btn-secondary btn-sm" id="btn-alterar-prioridade" disabled>Alterar prioridade</button>
+                  <!-- O select mostra só os próximos status permitidos para o usuário logado. -->
+                  <div class="field">
+                    <label for="novo-status">Mudar status para</label>
+                    <select id="novo-status" disabled></select>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="btn-alterar-status" disabled style="margin-top: 8px;">Alterar status</button>
+                  <p id="acoes-mensagem" role="status" aria-live="polite"></p>
+                  <!-- Responsável, prioridade e prazo são alterados pelo botão Editar. -->
                 </div>
               </div>
             </aside>
@@ -119,6 +118,7 @@
     </main>
   </div>
   <script src="../js/api.js"></script>
+  <script src="../js/sessao.js"></script>
   <script src="../js/pages/demanda-detalhes.js"></script>
 </body>
 </html>

@@ -5,6 +5,10 @@
 const { before, after, test } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
+
+// Todas as rotas (menos o login) exigem usuário logado: os testes entram como Administrador (USR-001).
+const fetch = (url, opcoes = {}) =>
+  globalThis.fetch(url, { ...opcoes, headers: { 'X-Usuario-Id': 'USR-001', ...opcoes.headers } });
 const app = require('../dist/app').default;
 
 let servidor;
@@ -165,7 +169,6 @@ test('POST /demandas retorna 400 e não cria nada para dados inválidos', async 
     [{ ...demandaValida, prazo: '15/12/2026' }, 'Prazo inválido. Use o formato AAAA-MM-DD, com uma data existente.'],
     [{ ...demandaValida, prazo: '2026-02-30' }, 'Prazo inválido. Use o formato AAAA-MM-DD, com uma data existente.'],
     [{ ...demandaValida, prazo: 20261215 }, 'O campo prazo deve ser um texto.'],
-    [{ ...demandaValida, criadorId: 'USR-999' }, 'O criadorId informado não existe.'],
     [{}, 'Informe o título.'],
     [[], 'Envie um objeto JSON com os dados da demanda.'],
         [null, 'JSON inválido.'],

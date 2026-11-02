@@ -2,18 +2,26 @@
  * Autor: Guilherme Lange Dallora — comunicação e apresentação compartilhadas pelas telas de demandas.
  */
 window.DemandasAPI = (() => {
-  // No Express, usa a mesma origem. Com Live Server/arquivo local, usa a porta padrão da API.
+  // Aberta pelo Express (http://localhost:PORTA/frontend/...): usa o mesmo servidor, em qualquer porta.
+  // Com Live Server/arquivo local, usa a porta padrão da API.
   const base = window.DEMANDTRACK_API_URL ??
-    (location.pathname.startsWith('/frontend/') && location.port === '3000'
+    (location.pathname.startsWith('/frontend/')
       ? location.origin : 'http://localhost:3000');
 
   async function requisitar(caminho, opcoes = {}) {
+    // Envia o id do usuário logado (js/sessao.js) para a API saber quem está fazendo a ação.
+    const usuario = window.Sessao ? window.Sessao.usuario() : null;
+    const cabecalhos = { ...(opcoes.headers || {}) };
+    if (usuario) cabecalhos['X-Usuario-Id'] = usuario.id;
+
     let resposta;
     try {
-      resposta = await fetch(base + caminho, opcoes);
+      resposta = await fetch(base + caminho, { ...opcoes, headers: cabecalhos });
     } catch {
       throw new Error('Não foi possível conectar à API. Verifique se o servidor está em execução.');
     }
+    // 401 com alguém logado: a sessão não vale mais, então volta para o login.
+    if (resposta.status === 401 && usuario) window.Sessao.sair();
     const corpo = await resposta.json();
     if (!resposta.ok) throw new Error(corpo.erro || 'Não foi possível concluir a requisição.');
     return corpo;

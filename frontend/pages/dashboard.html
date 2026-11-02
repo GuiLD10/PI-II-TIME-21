@@ -39,9 +39,6 @@
       <a href="demandas.html" class="nav-item">
         <span class="ic"></span>Demandas
       </a>
-      <a href="projetos.html" class="nav-item">
-        <span class="ic"></span>Projetos
-      </a>
     </aside>
 
     <!-- Área principal -->
@@ -204,6 +201,19 @@
               </ul>
             </div>
           </section>
+
+          <!-- Demandas por prioridade (o escopo pede a quantidade por prioridade) -->
+          <section class="panel" aria-labelledby="titulo-prioridade">
+            <div class="panel-header">
+              <h2 id="titulo-prioridade">Demandas por prioridade</h2>
+              <span class="count" id="count-prioridade">—</span>
+            </div>
+            <div class="panel-body">
+              <ul class="bar-list" id="lista-prioridade">
+                <li class="state-msg">Carregando…</li>
+              </ul>
+            </div>
+          </section>
         </div>
 
       </div><!-- /.app-body -->
@@ -211,6 +221,7 @@
   </div><!-- /.app-shell -->
 
   <script src="../js/api.js"></script>
+  <script src="../js/sessao.js"></script>
   <script src="../js/pages/dashboard.js"></script>
 
 </body>

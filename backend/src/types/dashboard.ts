@@ -1,6 +1,6 @@
-// Tipos da resposta do dashboard
+// Autor: Marcelo França Michelino de Oliveira — tipos da resposta do dashboard.
 
-import { Demanda, StatusDemanda, TipoDemanda } from './demanda';
+import { Demanda, PrioridadeDemanda, StatusDemanda, TipoDemanda } from './demanda';
 
 export interface ResumoDashboard {
   total: number;
@@ -45,6 +45,7 @@ export interface Dashboard {
   resumo: ResumoDashboard;
   porStatus: ItemDistribuicao<StatusDemanda>[];
   porTipo: ItemDistribuicao<TipoDemanda>[];
+  porPrioridade: ItemDistribuicao<PrioridadeDemanda>[];
   porResponsavel: CargaResponsavel[];
   porProjeto: SituacaoProjeto[];
   proximosPrazos: DemandaComPrazo[];

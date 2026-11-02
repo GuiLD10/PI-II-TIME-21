@@ -1,6 +1,8 @@
 // Autor: Guilherme Lange Dallora — filtros, busca e ordenação executados no servidor.
 import { listarTodas, buscarPorId } from '../repositories/demanda.repository';
 import { ErroHttp } from '../utils/erro-http';
+import { podeVerProjeto } from '../utils/permissoes';
+import { Usuario } from '../types/dados';
 
 export function normalizar(texto: string): string {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -15,7 +17,7 @@ const tipos = ['tarefa', 'defeito', 'melhoria', 'documentacao'];
 const camposOrdenacao = ['prioridade', 'criacao', 'prazo', 'status'];
 
 // Async: as demandas agora são lidas do MySQL antes de filtrar.
-export async function listarDemandas(query: Record<string, unknown>) {
+export async function listarDemandas(query: Record<string, unknown>, usuario: Usuario) {
   // Rejeita parâmetros repetidos, arrays e objetos para evitar filtros ambíguos.
   const parametro = (nome: string, padrao = ''): string => {
     const valor = query[nome];
@@ -39,7 +41,9 @@ export async function listarDemandas(query: Record<string, unknown>) {
   if (!camposOrdenacao.includes(ordenarPor)) throw new ErroHttp(400, 'Ordenação inválida. Use prioridade, criacao, prazo ou status.');
   if (!['asc', 'desc'].includes(ordem)) throw new ErroHttp(400, 'Ordem inválida. Use asc ou desc.');
 
+  // Cada perfil só recebe as demandas dos projetos que pode ver (veja utils/permissoes.ts).
   const dados = (await listarTodas()).filter((demanda) =>
+    podeVerProjeto(usuario, demanda.projetoId) &&
     (!status || demanda.status === status) &&
     (!prioridade || demanda.prioridade === prioridade) &&
     (!tipo || demanda.tipo === tipo) &&
@@ -68,8 +72,10 @@ export async function listarDemandas(query: Record<string, unknown>) {
   return { dados, total: dados.length };
 }
 
-export async function obterDemanda(id: string) {
+export async function obterDemanda(id: string, usuario: Usuario) {
   const demanda = await buscarPorId(id);
   if (!demanda) throw new ErroHttp(404, 'Demanda não encontrada.');
+  // Líder e Membro não acessam demandas de projetos aos quais não estão vinculados.
+  if (!podeVerProjeto(usuario, demanda.projetoId)) throw new ErroHttp(403, 'Você não tem acesso a esta demanda.');
   return demanda;
 }

@@ -1,7 +1,7 @@
 // Autor: Guilherme Lange Dallora — acesso à mesma base usada pelo dashboard e pelas rotas.
 // Os dados agora vêm do MySQL (tabela demandas), e não mais da memória.
 import { consultar } from '../database/conexao';
-import { Demanda, NovaDemanda } from '../types/demanda';
+import { Demanda, NovaDemanda, StatusDemanda } from '../types/demanda';
 
 // SELECT usado por todas as consultas de demanda.
 // - JOIN com projetos traz o nome do projeto.
@@ -47,4 +47,20 @@ export async function inserir(dados: NovaDemanda): Promise<Demanda> {
 
   // Lê de volta do banco para devolver a demanda completa, já com as datas.
   return (await buscarPorId(id))!;
+}
+
+// Edição (PUT /demandas/:id). O projeto e o status não mudam aqui.
+// A coluna atualizado_em é atualizada sozinha pelo MySQL (ON UPDATE CURRENT_TIMESTAMP).
+export async function atualizar(id: string, dados: Omit<NovaDemanda, 'projetoId' | 'criadorId'>): Promise<void> {
+  await consultar(
+    `UPDATE demandas SET titulo = ?, descricao = ?, tipo = ?, prioridade = ?, responsavel_id = ?, prazo = ?
+     WHERE id = ?`,
+    [dados.titulo, dados.descricao, dados.tipo, dados.prioridade, dados.responsavelId, dados.prazo, id],
+  );
+}
+
+// Mudança de status (PATCH /demandas/:id/status). Cancelar também passa por aqui.
+// Não existe DELETE: cancelar é só mudar o status para "cancelada".
+export async function atualizarStatus(id: string, status: StatusDemanda): Promise<void> {
+  await consultar('UPDATE demandas SET status = ? WHERE id = ?', [status, id]);
 }
