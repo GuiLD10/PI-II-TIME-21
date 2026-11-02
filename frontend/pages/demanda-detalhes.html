@@ -102,9 +102,11 @@
                 <div class="sidebar-card-header">Ações</div>
                 <div class="sidebar-card-body">
                   <!-- O select mostra só os próximos status permitidos para o usuário logado. -->
-                  <label for="novo-status">Mudar status para</label>
-                  <select id="novo-status" disabled></select>
-                  <button class="btn btn-secondary btn-sm" id="btn-alterar-status" disabled>Alterar status</button>
+                  <div class="field">
+                    <label for="novo-status">Mudar status para</label>
+                    <select id="novo-status" disabled></select>
+                  </div>
+                  <button class="btn btn-primary btn-sm" id="btn-alterar-status" disabled style="margin-top: 8px;">Alterar status</button>
                   <p id="acoes-mensagem" role="status" aria-live="polite"></p>
                   <!-- Responsável, prioridade e prazo são alterados pelo botão Editar. -->
                 </div>
