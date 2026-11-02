@@ -46,12 +46,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const listaProjetos = document.getElementById('lista-projetos');
   const listaStatus = document.getElementById('lista-status');
   const listaTipo = document.getElementById('lista-tipo');
+  const listaPrioridade = document.getElementById('lista-prioridade');
 
   const contadorAtencao = document.getElementById('count-atencao');
   const contadorResponsavel = document.getElementById('count-responsavel');
   const contadorProjetos = document.getElementById('count-projetos');
   const contadorStatus = document.getElementById('count-status');
   const contadorTipo = document.getElementById('count-tipo');
+  const contadorPrioridade = document.getElementById('count-prioridade');
 
   // ============================================================
   // Utilitários
@@ -318,15 +320,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderizarBarras(listaStatus, dados.porStatus, 'status');
     renderizarBarras(listaTipo, dados.porTipo, 'tipo');
+    renderizarBarras(listaPrioridade, dados.porPrioridade, 'prioridade');
     contadorStatus.textContent = dados.resumo.total + ' no total';
     contadorTipo.textContent = dados.resumo.total + ' no total';
+    contadorPrioridade.textContent = dados.resumo.total + ' no total';
   }
 
   /**
    * Mostra uma mesma mensagem em todas as áreas que dependem da API.
    */
   function mostrarEstado(texto) {
-    [listaAtencao, listaResponsavel, listaProjetos, listaStatus, listaTipo]
+    [listaAtencao, listaResponsavel, listaProjetos, listaStatus, listaTipo, listaPrioridade]
       .forEach((lista) => lista.replaceChildren(mensagemDeEstado(texto)));
     tabelaPrazos.replaceChildren(linhaDeEstado(texto));
   }

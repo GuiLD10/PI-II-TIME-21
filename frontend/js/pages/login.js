@@ -1,7 +1,7 @@
 /**
  * login.js — Validação, interações e envio do login para a API.
  * Autor: Bruno Arias Alves Cruz
- * O servidor confere e-mail e senha nos dados de teste antes de liberar a navegação.
+ * O servidor confere e-mail e senha no banco antes de liberar a navegação.
  */
 
 // Espera o HTML carregar antes de procurar os campos e botões.
@@ -95,13 +95,16 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       // POST envia os dados no corpo da requisição, sem colocá-los na URL.
       // JSON.stringify transforma o objeto JavaScript no texto JSON esperado pela API.
-      await window.DemandasAPI.requisitar('/login', {
+      const resposta = await window.DemandasAPI.requisitar('/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.value, senha: senha.value }),
       });
 
       // await só continua aqui se a API aceitar as credenciais.
+      // Guarda o usuário (js/sessao.js) para as outras telas saberem quem entrou.
+      // Com "Lembrar de mim" marcado, ele continua logado mesmo depois de fechar o navegador.
+      window.Sessao.entrar(resposta.dados, document.getElementById('lembrar').checked);
       window.location.href = formLogin.action;
     } catch (erro) {
       // Exibe tanto erros de credenciais quanto falhas de conexão, sem sair da tela.

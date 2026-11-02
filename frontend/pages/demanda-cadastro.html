@@ -37,9 +37,6 @@
       <a href="demandas.html" class="nav-item active">
         <span class="ic"></span>Demandas
       </a>
-      <a href="projetos.html" class="nav-item">
-        <span class="ic"></span>Projetos
-      </a>
     </aside>
 
     <!-- Área principal -->
@@ -61,13 +58,13 @@
         <nav class="breadcrumb" aria-label="Navegação contextual">
           <a href="demandas.html">Demandas</a>
           <span class="separator">/</span>
-          <span class="current">Cadastrar Demanda</span>
+          <span class="current" id="breadcrumb-atual">Cadastrar Demanda</span>
         </nav>
 
         <!-- Cabeçalho da página -->
         <div class="demand-header">
           <div class="demand-header-info">
-            <h1>Cadastrar / Editar Demanda</h1>
+            <h1 id="titulo-pagina">Cadastrar Demanda</h1>
             <p style="color: var(--color-text-secondary); margin-top: 4px;">
               Preencha os campos abaixo para criar uma nova demanda ou salvar alterações.
             </p>
@@ -117,27 +114,12 @@
             <span class="error-msg" id="erro-prioridade" style="color: var(--color-danger, #e53e3e); font-size: 0.85rem; margin-top: 4px; display: block;"></span>
           </div>
 
-          <!-- Status da Demanda -->
-          <div class="field">
-            <label for="status">Status *</label>
-            <select id="status" name="status">
-              <option value="Aberta" selected>Aberta</option>
-              <option value="Em andamento">Em andamento</option>
-              <option value="Em revisão">Em revisão</option>
-              <option value="Concluída">Concluída</option>
-              <option value="Cancelada">Cancelada</option>
-            </select>
-            <span class="error-msg" id="erro-status" style="color: var(--color-danger, #e53e3e); font-size: 0.85rem; margin-top: 4px; display: block;"></span>
-          </div>
 
           <!-- Projeto Associado -->
           <div class="field">
             <label for="projeto">Projeto Associado *</label>
             <select id="projeto" name="projeto">
-              <option value="" disabled selected>Selecione o projeto</option>
-              <option value="1">DemandTrack Web</option>
-              <option value="2">API Backend Node.js</option>
-              <option value="3">Módulo de Autenticação</option>
+              <option value="" disabled selected>Carregando projetos…</option>
             </select>
             <span class="error-msg" id="erro-projeto" style="color: var(--color-danger, #e53e3e); font-size: 0.85rem; margin-top: 4px; display: block;"></span>
           </div>
@@ -147,29 +129,26 @@
             <label for="responsavel">Responsável <span class="hint">(opcional)</span></label>
             <select id="responsavel" name="responsavel">
               <option value="">Não atribuído</option>
-              <option value="Guilherme">Guilherme</option>
-              <!-- Bruno Arias Alves Cruz — mesmos integrantes dos dados de teste. -->
-              <option value="Mateus">Mateus</option>
-              <option value="Marcelo">Marcelo</option>
             </select>
             <span class="error-msg" id="erro-responsavel" style="color: var(--color-danger, #e53e3e); font-size: 0.85rem; margin-top: 4px; display: block;"></span>
           </div>
 
           <!-- Prazo de Finalização -->
           <div class="field">
-            <label for="prazo">Prazo de Finalização *</label>
+            <label for="prazo">Prazo de Finalização <span class="hint">(opcional)</span></label>
             <input type="date" id="prazo" name="prazo">
             <span class="error-msg" id="erro-prazo" style="color: var(--color-danger, #e53e3e); font-size: 0.85rem; margin-top: 4px; display: block;"></span>
           </div>
 
-          <!-- Mensagem de Sucesso (Opcional) -->
+          <!-- Mensagens de sucesso e de erro (inclusive os erros devolvidos pela API) -->
           <div class="field full">
             <span id="mensagem-sucesso" style="color: #2e7d32; font-weight: 500; display: block; margin-top: 8px;"></span>
+            <span id="mensagem-erro" role="alert" style="color: var(--color-danger, #e53e3e); font-weight: 500; display: block; margin-top: 8px;"></span>
           </div>
 
           <!-- Ações -->
           <div class="field full form-actions" style="margin-top: var(--space-3);">
-            <button type="submit" class="btn btn-primary">Salvar demanda</button>
+            <button type="submit" class="btn btn-primary" id="btn-salvar">Salvar demanda</button>
             <a href="demandas.html" class="btn btn-secondary">Cancelar</a>
           </div>
 
@@ -180,6 +159,8 @@
   </div><!-- /.app-shell -->
 
   <!-- Script JS de validação -->
-  <script src="../js/demanda-cadastro.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/sessao.js"></script>
+  <script src="../js/pages/demanda-cadastro.js"></script>
 </body>
 </html>
