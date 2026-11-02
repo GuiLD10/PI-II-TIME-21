@@ -4,6 +4,11 @@
  * Autor: Guilherme Lange Dallora
  */
 
+/* Elementos com o atributo hidden ficam sempre escondidos, mesmo que outra
+   regra (como .btn { display: inline-flex }) defina um display. As telas usam
+   hidden para esconder botões que o perfil logado não pode usar. */
+[hidden] { display: none !important; }
+
 /* ============================================================
    1. BOTÕES
    ============================================================ */
