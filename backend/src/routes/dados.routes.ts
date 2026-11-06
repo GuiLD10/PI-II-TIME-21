@@ -11,7 +11,7 @@ router.get('/projetos', autenticar, listarProjetos);
 // Bruno Arias Alves Cruz — administração: quem pode cada ação é conferido no service.
 router.post('/projetos', autenticar, criar);                 // só Administrador
 router.put('/projetos/:id', autenticar, editar);             // só Administrador (nome, descrição, líder)
-router.put('/projetos/:id/equipe', autenticar, equipe);      // Administrador ou o líder do projeto
+router.put('/projetos/:id/equipe', autenticar, equipe);      // só Administrador
 // Bruno Arias Alves Cruz — GET consulta os usuários; POST recebe e-mail e senha.
 // app.ts registra este arquivo com e sem /api: as duas formas de URL funcionam.
 router.get('/usuarios', autenticar, listar);

@@ -70,13 +70,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const [projetos, usuarios] = await Promise.all([requisitar('/projetos'), requisitar('/usuarios')]);
 
     // A API já devolve só os projetos que o usuário logado pode ver.
-    // Bruno Arias Alves Cruz — o Líder só cadastra demandas nos projetos que ele lidera.
-    const eu = window.Sessao.usuario();
-    const projetosPermitidos = eu.perfil === 'Líder de Projeto'
-      ? projetos.dados.filter((item) => item.liderId === eu.id)
-      : projetos.dados;
     projeto.replaceChildren(new Option('Selecione o projeto', ''),
-      ...projetosPermitidos.map((item) => new Option(item.nome, item.id)));
+      ...projetos.dados.map((item) => new Option(item.nome, item.id)));
     projeto.options[0].disabled = true;
     responsavel.replaceChildren(new Option('Não atribuído', ''),
       ...usuarios.dados.map((item) => new Option(item.nome + ' — ' + item.perfil, item.id)));
