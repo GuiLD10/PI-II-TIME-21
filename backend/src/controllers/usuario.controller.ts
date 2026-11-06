@@ -8,7 +8,8 @@ import { Request, Response } from 'express';
 import { autenticarUsuario, cadastrarUsuario, listarUsuarios, mudarPerfil } from '../services/usuario.service';
 
 export async function listar(_req: Request, res: Response): Promise<void> {
-  const usuarios = await listarUsuarios();
+  // O service filtra pelo perfil de quem está logado.
+  const usuarios = await listarUsuarios(res.locals.usuario);
   res.status(200).json({ dados: usuarios, total: usuarios.length });
 }
 

@@ -330,6 +330,7 @@ Todas as regras de permissão ficam em `backend/src/utils/permissoes.ts`.
 | Comentar e ver histórico | Sim | Sim | Sim |
 | Criar projeto e escolher/trocar o líder | Sim | Não | Não |
 | Montar a equipe do projeto | Sim | Não | Não |
+| Ver usuários | Todos | Só os colegas dos projetos vinculados | Só os colegas dos projetos vinculados |
 | Cadastrar usuários e mudar perfis | Sim | Não | Não |
 
 O líder de um projeto é a coluna `lider_id` da tabela `projetos`. Projeto, líder,

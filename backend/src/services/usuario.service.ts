@@ -12,9 +12,15 @@ import { ehAdministrador } from '../utils/permissoes';
 
 const formatoEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export async function listarUsuarios(): Promise<Usuario[]> {
+// GET /usuarios — o Administrador vê todos os usuários (item 2.1.1).
+// Líder e Membro veem só as pessoas que estão em algum projeto em comum com eles,
+// que são as que podem ser escolhidas como responsável nas demandas desses projetos.
+export async function listarUsuarios(logado: Usuario): Promise<Usuario[]> {
   // O repository já devolve só os campos públicos: a senha nunca sai do banco.
-  return listarDoBanco();
+  const usuarios = await listarDoBanco();
+  if (ehAdministrador(logado)) return usuarios;
+  return usuarios.filter((usuario) =>
+    usuario.projetoIds.some((projetoId) => logado.projetoIds.includes(projetoId)));
 }
 
 export async function autenticarUsuario(corpo: unknown): Promise<Usuario> {

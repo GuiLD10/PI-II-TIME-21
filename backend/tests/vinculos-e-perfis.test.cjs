@@ -143,3 +143,12 @@ test('Só o Administrador muda perfis, e quem lidera projeto continua líder', a
   // Mateus lidera projetos: não pode virar Membro antes de trocar o líder deles.
   assert.equal((await chamar('USR-001', 'PATCH', '/usuarios/USR-002/perfil', { perfil: 'Membro da Equipe' })).status, 400);
 });
+
+test('Só o Administrador vê todos os usuários; os outros veem só os colegas de projeto', async () => {
+  const todos = await chamar('USR-001', 'GET', '/usuarios');
+  // O USR-005 só participa do projeto Web: não vê quem está fora dele.
+  const doMembro = await chamar('USR-005', 'GET', '/usuarios');
+  assert.equal(doMembro.status, 200);
+  assert.ok(doMembro.corpo.total < todos.corpo.total);
+  assert.ok(doMembro.corpo.dados.every((usuario) => usuario.projetoIds.includes('demandtrack-web')));
+});
