@@ -31,6 +31,94 @@ Profa. Dra. Renata Arantes
 
 O projeto consiste no desenvolvimento de um Sistema de Acompanhamento de Demandas de Desenvolvimento, destinado à organização e acompanhamento de tarefas, defeitos (bugs), melhorias e atividades de documentação relacionadas a projetos de software.
 
+## Como rodar o sistema (passo a passo)
+
+### 1. Instale os programas (só na primeira vez)
+
+- [Git](https://git-scm.com/downloads)
+- [Node.js 24 LTS](https://nodejs.org/en/download/)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (sobe o MySQL sozinho)
+
+Para conferir, abra o terminal e rode `node -v`: deve aparecer `v24...`.
+
+### 2. Baixe o projeto
+
+```bash
+git clone https://github.com/GuiLD10/PI-II-TIME-21.git
+cd PI-II-TIME-21
+```
+
+Se já tem o projeto, atualize com `git checkout main` e `git pull`.
+
+### 3. Suba o banco de dados
+
+Abra o **Docker Desktop**, espere ele ficar pronto e, na raiz do projeto, rode:
+
+```bash
+docker compose down
+docker compose up -d
+```
+
+O `down` apaga o banco antigo e o `up` cria um novo, com as tabelas e os dados
+de exemplo (`database/01-criar-tabelas.sql` e `database/02-carga-inicial.sql`).
+**Faça isso sempre que atualizar o projeto:** se o banco for de uma versão antiga,
+a API dá erro (por exemplo, a versão 1.1.0 criou a coluna `ativo` em `usuario_projeto`).
+Espere uns 20 segundos depois do `up`: o MySQL demora um pouco para ficar pronto
+na primeira vez.
+
+### 4. Instale as dependências e ligue o servidor
+
+```bash
+cd backend
+npm ci
+npm run dev
+```
+
+Quando aparecer `Servidor rodando em http://localhost:3000`, deixe esse terminal aberto.
+No PowerShell, se aparecer erro de `npm.ps1`, use `npm.cmd` no lugar de `npm`
+(`npm.cmd ci` e `npm.cmd run dev`).
+
+### 5. Abra o sistema no navegador
+
+**http://localhost:3000/frontend/pages/login.html**
+
+A senha de todas as contas é `123456`:
+
+| E-mail | Perfil | O que pode fazer |
+|---|---|---|
+| `guilherme@demandtrack.com` | Administrador | Tudo: projetos, equipes, usuários, perfis e demandas |
+| `mateus@demandtrack.com` | Líder de Projeto | Gerencia as demandas dos projetos aos quais está vinculado |
+| `marcelo@demandtrack.com` | Membro da Equipe | Comenta e move as demandas atribuídas a ele |
+| `teste@gmail.com` | Membro da Equipe | Igual ao Marcelo, mas só no projeto DemandTrack Web |
+
+Para trocar de usuário, clique em **Sair** no topo da tela.
+
+### 6. Para desligar
+
+- Servidor: no terminal dele, aperte `Ctrl + C`.
+- Banco: na raiz do projeto, `docker compose down`.
+
+### Testes automáticos (opcional)
+
+Com o banco rodando, dentro de `backend`:
+
+```bash
+npm test
+```
+
+Os testes gravam dados no banco. Rode-os num banco recém-criado (passo 3) e
+recrie o banco de novo antes de apresentar.
+
+### Problemas comuns
+
+| Problema | Solução |
+|---|---|
+| "Não foi possível conectar à API" na tela | O servidor não está ligado: refaça o passo 4 |
+| Erro de conexão com o MySQL ao ligar o servidor | Abra o Docker Desktop e refaça o passo 3; espere o MySQL ficar pronto |
+| Erro `Unknown column 'ativo'` ou dados estranhos | Banco de versão antiga: refaça o passo 3 |
+| Porta 3000 ocupada | Crie `backend/.env` com `PORT=3001` (copie de `backend/.env.example`) e abra `http://localhost:3001/frontend/pages/login.html` |
+| Porta 3306 ocupada | Já existe outro MySQL ligado no computador: desligue-o ou use a Opção 2 da seção "Banco de dados" |
+
 ## Tecnologias previstas
 
 - HTML5
