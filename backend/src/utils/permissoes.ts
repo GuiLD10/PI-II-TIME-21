@@ -24,22 +24,20 @@ const TRANSICOES_MEMBRO: Record<string, StatusDemanda> = {
   andamento: 'revisao',
 };
 
-// Administrador vê tudo. Líder e Membro veem só os projetos aos quais estão vinculados
-// (e o líder sempre vê o projeto que ele lidera).
+// Administrador vê tudo (item 2.1.1). Líder e Membro veem só os projetos aos quais estão vinculados.
 export function podeVerProjeto(usuario: Usuario, projetoId: string): boolean {
-  return usuario.perfil === 'Administrador' || usuario.projetoIds.includes(projetoId) ||
-    usuario.liderDe.includes(projetoId);
+  return usuario.perfil === 'Administrador' || usuario.projetoIds.includes(projetoId);
 }
 
-// Criar, editar, cancelar e mudar responsável/prioridade/prazo, e montar a equipe do projeto:
-// Administrador em qualquer projeto; Líder só nos projetos que ELE lidera; Membro nunca.
-// (Um líder que só participa do projeto de outro líder não gerencia esse projeto.)
+// Criar, editar, cancelar e mudar responsável/prioridade/prazo:
+// Administrador em qualquer projeto; Líder nos projetos aos quais está vinculado (item 2.1.2); Membro nunca.
 export function podeGerenciar(usuario: Usuario, projetoId: string): boolean {
   if (usuario.perfil === 'Administrador') return true;
-  return usuario.perfil === 'Líder de Projeto' && usuario.liderDe.includes(projetoId);
+  return usuario.perfil === 'Líder de Projeto' && usuario.projetoIds.includes(projetoId);
 }
 
-// Criar projetos, escolher o líder, cadastrar usuários e mudar perfis: só o Administrador.
+// Informações estruturais (criar projeto, escolher o líder, montar a equipe, cadastrar
+// usuários e mudar perfis): só o Administrador. O escopo não dá isso ao Líder nem ao Membro.
 export function ehAdministrador(usuario: Usuario): boolean {
   return usuario.perfil === 'Administrador';
 }

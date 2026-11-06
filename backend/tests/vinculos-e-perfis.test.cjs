@@ -1,8 +1,8 @@
 /**
  * Autor: Bruno Arias Alves Cruz
  * Testes das permissões dos três perfis na administração:
- * - Administrador cria projetos, escolhe o líder, cadastra usuários e muda perfis;
- * - Líder monta a equipe só do projeto que ele lidera;
+ * - Administrador cria projetos, escolhe o líder, monta a equipe, cadastra usuários e muda perfis;
+ * - Líder gerencia demandas dos projetos aos quais está vinculado, mas não mexe na estrutura;
  * - Membro não administra nada.
  *
  * Este arquivo roda por último (ordem alfabética) porque cria usuários e projetos.
@@ -58,31 +58,32 @@ test('O líder do projeto precisa ter o perfil Líder de Projeto', async () => {
   assert.equal(resposta.status, 400);
 });
 
-test('Líder monta a equipe só do projeto que ele lidera', async () => {
+test('Só o Administrador monta a equipe do projeto', async () => {
   // Projeto novo liderado pelo Mateus (USR-002).
   const criado = await chamar('USR-001', 'POST', '/projetos', {
     nome: 'Projeto Equipe ' + sufixo, descricao: 'Teste de equipe.', liderId: 'USR-002',
   });
   const id = criado.corpo.dados.id;
 
-  // O líder coloca o Membro USR-005 na equipe.
-  const comMembro = await chamar('USR-002', 'PUT', '/projetos/' + id + '/equipe', { usuarioIds: ['USR-002', 'USR-005'] });
+  // Líder e Membro não mexem na equipe (informação estrutural do projeto).
+  assert.equal((await chamar('USR-002', 'PUT', '/projetos/' + id + '/equipe', { usuarioIds: ['USR-002', 'USR-005'] })).status, 403);
+  assert.equal((await chamar('USR-005', 'PUT', '/projetos/' + id + '/equipe', { usuarioIds: ['USR-002', 'USR-005'] })).status, 403);
+
+  // O Administrador coloca o Membro USR-005 na equipe.
+  const comMembro = await chamar('USR-001', 'PUT', '/projetos/' + id + '/equipe', { usuarioIds: ['USR-002', 'USR-005'] });
   assert.equal(comMembro.status, 200);
   assert.deepEqual(comMembro.corpo.dados.equipeIds, ['USR-002', 'USR-005']);
 
-  // O Membro não pode mexer na equipe.
-  assert.equal((await chamar('USR-005', 'PUT', '/projetos/' + id + '/equipe', { usuarioIds: ['USR-002'] })).status, 403);
-
   // O líder não pode sair da equipe do próprio projeto.
-  assert.equal((await chamar('USR-002', 'PUT', '/projetos/' + id + '/equipe', { usuarioIds: ['USR-005'] })).status, 400);
+  assert.equal((await chamar('USR-001', 'PUT', '/projetos/' + id + '/equipe', { usuarioIds: ['USR-005'] })).status, 400);
 
   // Tirar o membro da equipe (o vínculo fica inativo, não é apagado).
-  const semMembro = await chamar('USR-002', 'PUT', '/projetos/' + id + '/equipe', { usuarioIds: ['USR-002'] });
+  const semMembro = await chamar('USR-001', 'PUT', '/projetos/' + id + '/equipe', { usuarioIds: ['USR-002'] });
   assert.deepEqual(semMembro.corpo.dados.equipeIds, ['USR-002']);
 });
 
-test('Um líder que não lidera o projeto não gerencia as demandas dele', async () => {
-  // Cria um segundo líder e um projeto liderado por ele, com o Mateus só na equipe.
+test('Líder gerencia demandas dos projetos aos quais está vinculado, e só deles', async () => {
+  // Cria um segundo líder e um projeto liderado por ele.
   const lider = await chamar('USR-001', 'POST', '/usuarios', {
     nome: 'Outro Líder', email: 'lider' + sufixo + '@demandtrack.com', senha: '123456', perfil: 'Líder de Projeto',
   });
@@ -91,22 +92,17 @@ test('Um líder que não lidera o projeto não gerencia as demandas dele', async
     nome: 'Projeto Outro Lider ' + sufixo, descricao: 'Do outro líder.', liderId: lider.corpo.dados.id,
   });
   const id = projeto.corpo.dados.id;
+  const demanda = {
+    titulo: 'Demanda do teste de vínculo', descricao: 'Criada pelos testes automáticos.',
+    tipo: 'Tarefa', prioridade: 'Baixa', projeto: id,
+  };
+
+  // Mateus ainda não está vinculado: não vê o projeto nem cadastra demanda nele.
+  assert.equal((await chamar('USR-002', 'POST', '/demandas', demanda)).status, 403);
+
+  // Depois que o Administrador vincula o Mateus, ele passa a cadastrar (item 2.1.2).
   await chamar('USR-001', 'PUT', '/projetos/' + id + '/equipe', { usuarioIds: [lider.corpo.dados.id, 'USR-002'] });
-
-  // Mateus vê o projeto, mas não cadastra demanda nem mexe na equipe dele.
-  const demanda = await chamar('USR-002', 'POST', '/demandas', {
-    titulo: 'Demanda sem permissão', descricao: 'Mateus não lidera este projeto.',
-    tipo: 'Tarefa', prioridade: 'Baixa', projeto: id,
-  });
-  assert.equal(demanda.status, 403);
-  assert.equal((await chamar('USR-002', 'PUT', '/projetos/' + id + '/equipe', { usuarioIds: [lider.corpo.dados.id] })).status, 403);
-
-  // O líder do projeto cadastra normalmente.
-  const doLider = await chamar(lider.corpo.dados.id, 'POST', '/demandas', {
-    titulo: 'Demanda do líder certo', descricao: 'Este líder lidera o projeto.',
-    tipo: 'Tarefa', prioridade: 'Baixa', projeto: id,
-  });
-  assert.equal(doLider.status, 201);
+  assert.equal((await chamar('USR-002', 'POST', '/demandas', demanda)).status, 201);
 });
 
 test('Só o Administrador cadastra usuários, sem senha na resposta e sem e-mail repetido', async () => {

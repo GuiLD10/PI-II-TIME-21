@@ -3,8 +3,9 @@
  * Autor: Bruno Arias Alves Cruz
  *
  * - GET /projetos e GET /usuarios carregam os projetos visíveis e as pessoas.
- * - Administrador: "+ Novo projeto" e "Editar" (POST /projetos e PUT /projetos/:id).
- * - Administrador ou o líder do projeto: "Gerenciar equipe" (PUT /projetos/:id/equipe).
+ * - Administrador: "+ Novo projeto", "Editar" e "Gerenciar equipe"
+ *   (POST /projetos, PUT /projetos/:id e PUT /projetos/:id/equipe).
+ * - Líder e Membro: só consultam os projetos aos quais estão vinculados (itens 2.1.2 e 2.1.3).
  * O servidor confere as mesmas permissões: esconder o botão aqui é só para a tela ficar limpa.
  */
 document.addEventListener('DOMContentLoaded', () => {
@@ -33,8 +34,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const nomeDe = (id) => (usuarios.find((u) => u.id === id) || { nome: id }).nome;
   const ehAdmin = () => eu.perfil === 'Administrador';
-  // Mesma regra do servidor (permissoes.ts): Administrador ou o líder DESTE projeto.
-  const podeMontarEquipe = (projeto) => ehAdmin() || projeto.liderId === eu.id;
 
   // ------------------------------------------------------------
   // Carrega os dados e desenha a tela
@@ -49,9 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
       botaoNovo.hidden = !ehAdmin();
       document.getElementById('subtitulo').textContent = ehAdmin()
         ? 'Crie projetos, escolha o líder e monte a equipe de cada um.'
-        : eu.perfil === 'Líder de Projeto'
-          ? 'Monte a equipe dos projetos que você lidera.'
-          : 'Projetos dos quais você participa.';
+        : 'Projetos aos quais você está vinculado.';
       desenhar();
     } catch (erro) {
       lista.replaceChildren(elemento('p', 'state-msg', erro.message));
@@ -91,13 +88,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     corpo.append(linhaEquipe, chips);
 
+    // Só o Administrador mexe na estrutura do projeto (dados, líder e equipe).
     if (ehAdmin()) {
       const botaoEditar = elemento('button', 'btn btn-secondary btn-sm', 'Editar');
       botaoEditar.type = 'button';
       botaoEditar.addEventListener('click', () => abrirForm(projeto));
       acoes.append(botaoEditar);
-    }
-    if (podeMontarEquipe(projeto)) {
+
       const botaoEquipe = elemento('button', 'btn btn-primary btn-sm', 'Gerenciar equipe');
       botaoEquipe.type = 'button';
       botaoEquipe.addEventListener('click', () => {

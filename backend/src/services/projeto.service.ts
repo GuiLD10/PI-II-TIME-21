@@ -1,8 +1,7 @@
 /**
  * Autor: Mateus Giroto Mergulhão
  * Consulta dos projetos pré-cadastrados.
- * Bruno Arias Alves Cruz — cadastro e edição de projetos (Administrador) e montagem da equipe
- * (Administrador ou o Líder do projeto).
+ * Bruno Arias Alves Cruz — cadastro, edição e montagem da equipe dos projetos (só Administrador).
  */
 // Os projetos vêm do MySQL (projeto.repository).
 import {
@@ -12,7 +11,7 @@ import {
 import { listarUsuarios } from '../repositories/usuario.repository';
 import { Projeto, Usuario } from '../types/dados';
 import { ErroHttp } from '../utils/erro-http';
-import { ehAdministrador, podeGerenciar, podeVerProjeto } from '../utils/permissoes';
+import { ehAdministrador, podeVerProjeto } from '../utils/permissoes';
 
 // Administrador vê todos; Líder e Membro só os projetos aos quais estão vinculados.
 export async function listarProjetos(usuario: Usuario): Promise<Projeto[]> {
@@ -83,13 +82,11 @@ export async function editarProjeto(id: string, corpo: unknown, usuario: Usuario
 }
 
 // PUT /projetos/:id/equipe — recebe a lista completa de quem deve ficar na equipe.
-// Administrador em qualquer projeto; Líder só no projeto que ele lidera.
+// A equipe é informação estrutural do projeto: só o Administrador monta.
 export async function definirEquipe(id: string, corpo: unknown, usuario: Usuario): Promise<Projeto> {
+  if (!ehAdministrador(usuario)) throw new ErroHttp(403, 'Só o Administrador pode montar a equipe do projeto.');
   const projeto = await buscarProjeto(id);
   if (!projeto) throw new ErroHttp(404, 'Projeto não encontrado.');
-  if (!podeGerenciar(usuario, id)) {
-    throw new ErroHttp(403, 'Só o Administrador ou o líder deste projeto podem montar a equipe.');
-  }
 
   const usuarioIds = (corpo as Record<string, unknown> | null)?.usuarioIds;
   if (!Array.isArray(usuarioIds) || !usuarioIds.every((item) => typeof item === 'string')) {
