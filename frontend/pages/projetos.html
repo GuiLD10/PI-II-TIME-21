@@ -1,0 +1,103 @@
+<!--
+  projetos.html — Projetos
+  Lista os projetos que o usuário pode ver, com o líder e a equipe de cada um.
+  - Administrador: cria projetos, escolhe/troca o líder e monta a equipe de qualquer projeto.
+  - Líder de Projeto: monta a equipe só dos projetos que ele lidera.
+  - Membro da Equipe: só consulta.
+  Os dados vêm da API (GET /projetos e GET /usuarios) por projetos.js.
+  Autor: Bruno Arias Alves Cruz
+-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projetos — DemandTrack</title>
+  <meta name="description" content="Projetos, líderes e equipes">
+
+  <!-- Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/administracao.css">
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="app-sidebar">
+      <div class="logo"><span class="dot"></span>DemandTrack</div>
+      <a href="dashboard.html" class="nav-item"><span class="ic"></span>Dashboard</a>
+      <a href="demandas.html" class="nav-item"><span class="ic"></span>Demandas</a>
+      <a href="projetos.html" class="nav-item active"><span class="ic"></span>Projetos</a>
+      <!-- data-somente-admin: o sessao.js esconde este link de quem não é Administrador -->
+      <a href="usuarios.html" class="nav-item" data-somente-admin><span class="ic"></span>Usuários</a>
+    </aside>
+
+    <main class="app-main">
+
+      <!-- Topbar (o sessao.js preenche o nome e o perfil) -->
+      <div class="app-topbar">
+        <span></span>
+        <div class="user"></div>
+      </div>
+
+      <div class="app-body">
+
+        <div class="page-header">
+          <div>
+            <h1>Projetos</h1>
+            <p class="subtitle" id="subtitulo">Projetos, líderes e equipes.</p>
+          </div>
+          <!-- Só o Administrador vê este botão -->
+          <button type="button" class="btn btn-primary" id="btn-novo-projeto" hidden>+ Novo projeto</button>
+        </div>
+
+        <p class="mensagem" id="mensagem" role="status" aria-live="polite"></p>
+
+        <!-- Formulário de criar/editar projeto (só Administrador) -->
+        <section class="panel" id="painel-form" hidden>
+          <div class="panel-header">
+            <h2 id="titulo-form">Novo projeto</h2>
+          </div>
+          <form class="panel-body form-grid" id="form-projeto" novalidate>
+            <div class="field full">
+              <label for="nome">Nome *</label>
+              <input type="text" id="nome" maxlength="100" placeholder="Ex.: Portal do Aluno">
+            </div>
+            <div class="field full">
+              <label for="descricao">Descrição *</label>
+              <textarea id="descricao" maxlength="500" placeholder="Para que serve o projeto"></textarea>
+            </div>
+            <div class="field full">
+              <label for="lider">Líder do projeto *</label>
+              <select id="lider"></select>
+              <span class="hint">Só aparecem usuários com o perfil Líder de Projeto.</span>
+            </div>
+            <p class="mensagem erro full" id="erro-form" role="alert"></p>
+            <div class="field full panel-actions">
+              <button type="submit" class="btn btn-primary" id="btn-salvar">Salvar projeto</button>
+              <button type="button" class="btn btn-secondary" id="btn-cancelar">Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Um cartão por projeto, montado pelo projetos.js -->
+        <div id="lista-projetos">
+          <p class="state-msg">Carregando…</p>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/sessao.js"></script>
+  <script src="../js/pages/projetos.js"></script>
+</body>
+</html>

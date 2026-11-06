@@ -204,7 +204,7 @@ test('GET /api/dashboard responde com o mesmo cálculo feito com os dados do ban
 
   const corpo = await resposta.json();
   // Mesmo cálculo feito direto pelo service, como Administrador (que vê todos os projetos).
-  const admin = { id: 'USR-001', perfil: 'Administrador', projetoIds: [] };
+  const admin = { id: 'USR-001', perfil: 'Administrador', projetoIds: [], liderDe: [] };
   assert.deepEqual(corpo, JSON.parse(JSON.stringify(await carregarDashboard(admin))));
   assert.match(corpo.hoje, /^\d{4}-\d{2}-\d{2}$/);
 

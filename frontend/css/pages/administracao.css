@@ -1,0 +1,117 @@
+/*
+ * administracao.css — Estilos das telas de Projetos e Usuários
+ * Reaproveita as cores e espaçamentos do design system (style.css).
+ * Autor: Bruno Arias Alves Cruz
+ */
+
+/* ============================================================
+   1. CABEÇALHO DA PÁGINA — título + botão principal
+   ============================================================ */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.page-header h1 { font-size: var(--text-xl); font-weight: 700; margin: 0; }
+.page-header .subtitle { font-size: var(--text-sm); color: var(--color-text-muted); margin: var(--space-1) 0 0; }
+
+/* ============================================================
+   2. PAINÉIS — formulário e cartões de projeto
+   ============================================================ */
+.panel {
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-4);
+}
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.panel-header h2 { font-size: var(--text-base); margin: 0; }
+.panel-header .id-cell { margin-left: var(--space-2); }
+.panel-body { padding: var(--space-4); }
+.panel-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; flex-shrink: 0; }
+
+/* Mensagens de sucesso e erro das ações */
+.mensagem { font-size: var(--text-sm); font-weight: 500; margin: 0 0 var(--space-4); }
+.mensagem:empty { display: none; }
+.mensagem.sucesso { color: var(--color-success); }
+.mensagem.erro { color: var(--color-danger); }
+
+/* Texto de carregando / lista vazia */
+.state-msg { padding: var(--space-4); font-size: var(--text-sm); color: var(--color-text-muted); text-align: center; }
+
+/* ============================================================
+   3. PROJETOS — descrição, líder e equipe
+   ============================================================ */
+.projeto-descricao { color: var(--color-text-secondary); font-size: var(--text-sm); margin: 0 0 var(--space-3); }
+.projeto-info { font-size: var(--text-sm); margin: 0 0 var(--space-2); }
+.projeto-info strong { color: var(--color-text-secondary); font-weight: 600; }
+
+/* Cada pessoa da equipe vira uma "etiqueta" */
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.chip {
+  font-size: var(--text-xs);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-primary-50);
+  color: var(--color-primary-700);
+  border: 1px solid var(--color-primary-100);
+}
+.chip.lider { background: var(--color-primary-600); color: var(--color-white); border-color: var(--color-primary-600); }
+
+/* Lista de caixas de seleção para montar a equipe */
+.equipe-editor {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.equipe-opcoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.equipe-opcoes label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.equipe-opcoes label:hover { background: var(--color-primary-50); }
+.equipe-opcoes .perfil { color: var(--color-text-muted); font-size: var(--text-xs); }
+
+/* ============================================================
+   4. USUÁRIOS — tabela com o perfil editável
+   ============================================================ */
+.usuarios-table .id-cell { white-space: nowrap; }
+.usuarios-table select {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  padding: 6px 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+}
+
+/* ============================================================
+   5. RESPONSIVIDADE
+   ============================================================ */
+@media (max-width: 720px) {
+  .page-header { flex-direction: column; align-items: flex-start; }
+  .table-wrap { overflow-x: auto; }
+}

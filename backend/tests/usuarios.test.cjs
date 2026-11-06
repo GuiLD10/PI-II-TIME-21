@@ -39,7 +39,7 @@ async function enviarLogin(corpo, rota = '/login') {
 
 // Uma resposta pública deve ter somente estes campos, nunca a senha.
 function conferirUsuario(usuario) {
-  assert.deepEqual(Object.keys(usuario).sort(), ['id', 'nome', 'email', 'perfil', 'projetoIds'].sort());
+  assert.deepEqual(Object.keys(usuario).sort(), ['id', 'nome', 'email', 'perfil', 'projetoIds', 'liderDe'].sort());
 }
 
 test('GET /usuarios lista a equipe e a conta de demonstração sem senhas', async () => {

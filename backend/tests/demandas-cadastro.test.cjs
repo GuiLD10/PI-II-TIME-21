@@ -64,7 +64,7 @@ test('GET /projetos lista os projetos pré-cadastrados', async () => {
   // Os projetos vêm do banco em ordem alfabética de nome.
   assert.deepEqual(corpo.dados.map((projeto) => projeto.id), ['demandtrack-api', 'demandtrack-web']);
   corpo.dados.forEach((projeto) => {
-    assert.deepEqual(Object.keys(projeto).sort(), ['descricao', 'id', 'liderId', 'nome']);
+    assert.deepEqual(Object.keys(projeto).sort(), ['descricao', 'equipeIds', 'id', 'liderId', 'nome']);
   });
 });
 

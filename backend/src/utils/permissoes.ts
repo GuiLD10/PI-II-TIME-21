@@ -24,16 +24,24 @@ const TRANSICOES_MEMBRO: Record<string, StatusDemanda> = {
   andamento: 'revisao',
 };
 
-// Administrador vê tudo. Líder e Membro veem só os projetos aos quais estão vinculados.
+// Administrador vê tudo. Líder e Membro veem só os projetos aos quais estão vinculados
+// (e o líder sempre vê o projeto que ele lidera).
 export function podeVerProjeto(usuario: Usuario, projetoId: string): boolean {
-  return usuario.perfil === 'Administrador' || usuario.projetoIds.includes(projetoId);
+  return usuario.perfil === 'Administrador' || usuario.projetoIds.includes(projetoId) ||
+    usuario.liderDe.includes(projetoId);
 }
 
-// Criar, editar, cancelar e mudar responsável/prioridade/prazo:
-// Administrador em qualquer projeto; Líder só nos projetos dele; Membro nunca.
+// Criar, editar, cancelar e mudar responsável/prioridade/prazo, e montar a equipe do projeto:
+// Administrador em qualquer projeto; Líder só nos projetos que ELE lidera; Membro nunca.
+// (Um líder que só participa do projeto de outro líder não gerencia esse projeto.)
 export function podeGerenciar(usuario: Usuario, projetoId: string): boolean {
   if (usuario.perfil === 'Administrador') return true;
-  return usuario.perfil === 'Líder de Projeto' && usuario.projetoIds.includes(projetoId);
+  return usuario.perfil === 'Líder de Projeto' && usuario.liderDe.includes(projetoId);
+}
+
+// Criar projetos, escolher o líder, cadastrar usuários e mudar perfis: só o Administrador.
+export function ehAdministrador(usuario: Usuario): boolean {
+  return usuario.perfil === 'Administrador';
 }
 
 // Lista os status para os quais ESTE usuário pode levar ESTA demanda agora.

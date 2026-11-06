@@ -47,10 +47,13 @@ CREATE TABLE projetos (
 -- USUARIO_PROJETO: quais usuários estão vinculados a quais projetos.
 -- É uma tabela "muitos para muitos": um usuário pode estar em vários
 -- projetos e um projeto pode ter vários usuários.
+-- Bruno Arias Alves Cruz — tirar alguém da equipe não apaga a linha:
+-- só marca ativo = FALSE (nada é apagado fisicamente).
 -- ---------------------------------------------------------------------
 CREATE TABLE usuario_projeto (
   usuario_id  VARCHAR(20) NOT NULL,
   projeto_id  VARCHAR(50) NOT NULL,
+  ativo       BOOLEAN     NOT NULL DEFAULT TRUE,  -- FALSE = saiu da equipe do projeto
   PRIMARY KEY (usuario_id, projeto_id),        -- o mesmo vínculo não pode repetir
   CONSTRAINT fk_up_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id),
   CONSTRAINT fk_up_projeto FOREIGN KEY (projeto_id) REFERENCES projetos (id)
