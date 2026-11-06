@@ -323,11 +323,41 @@ Todas as regras de permissão ficam em `backend/src/utils/permissoes.ts`.
 | Ação | Administrador | Líder de Projeto | Membro da Equipe |
 |---|---|---|---|
 | Ver projetos e demandas | Todos | Só dos projetos vinculados | Só dos projetos vinculados |
-| Cadastrar e editar demanda | Sim | Nos projetos vinculados | Não |
-| Alterar responsável, prioridade e prazo | Sim | Nos projetos vinculados | Não |
-| Mudar status | Todas as transições | Todas as transições | Só nas demandas dele: Aberta → Em andamento → Em revisão |
-| Cancelar | Sim | Nos projetos vinculados | Não |
+| Cadastrar e editar demanda | Sim | Só nos projetos que ele lidera | Não |
+| Alterar responsável, prioridade e prazo | Sim | Só nos projetos que ele lidera | Não |
+| Mudar status | Todas as transições | Todas, nos projetos que ele lidera | Só nas demandas dele: Aberta → Em andamento → Em revisão |
+| Cancelar | Sim | Só nos projetos que ele lidera | Não |
 | Comentar e ver histórico | Sim | Sim | Sim |
+| Criar projeto e escolher/trocar o líder | Sim | Não | Não |
+| Montar a equipe do projeto | Qualquer projeto | Só nos projetos que ele lidera | Não |
+| Cadastrar usuários e mudar perfis | Sim | Não | Não |
+
+O líder de um projeto é a coluna `lider_id` da tabela `projetos`. Um Líder que
+só participa do projeto de outro líder vê esse projeto, mas não o gerencia.
+
+### Administração de projetos e usuários
+
+Responsável: Bruno Arias Alves Cruz.
+
+Telas: `frontend/pages/projetos.html` (todos os perfis; os botões aparecem
+conforme a permissão) e `frontend/pages/usuarios.html` (só Administrador; o link
+some do menu para os outros perfis).
+
+| Método | Rota | Quem pode | Resultado |
+|---|---|---|---|
+| POST | `/projetos` | Administrador | Corpo `{ nome, descricao, liderId }`. `201`; o líder entra na equipe sozinho |
+| PUT | `/projetos/:id` | Administrador | Edita nome, descrição e líder |
+| PUT | `/projetos/:id/equipe` | Administrador ou o líder do projeto | Corpo `{ usuarioIds: [...] }` com a equipe completa |
+| POST | `/usuarios` | Administrador | Corpo `{ nome, email, senha, perfil }`. `201`, `409` se o e-mail já existe |
+| PATCH | `/usuarios/:id/perfil` | Administrador | Corpo `{ perfil }` |
+
+Regras: o líder escolhido precisa ter o perfil Líder de Projeto; o líder não
+sai da equipe do próprio projeto; ninguém muda o próprio perfil; quem lidera
+algum projeto só deixa de ser Líder depois que o projeto recebe outro líder.
+Tirar alguém da equipe não apaga a linha de `usuario_projeto`: só marca
+`ativo = FALSE`.
+
+Os testes automáticos estão em `backend/tests/vinculos-e-perfis.test.cjs`.
 
 Ciclo de vida do status: Aberta → Em andamento → Em revisão → Concluída, e
 Em revisão pode voltar para Em andamento. Não é possível concluir direto de

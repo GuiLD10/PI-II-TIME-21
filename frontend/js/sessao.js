@@ -66,4 +66,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (botaoNovaDemanda && usuario.perfil === 'Membro da Equipe') {
     botaoNovaDemanda.hidden = true;
   }
+
+  // Links do menu marcados com data-somente-admin (ex.: Usuários) somem para quem não é Administrador.
+  if (usuario.perfil !== 'Administrador') {
+    document.querySelectorAll('[data-somente-admin]').forEach((link) => { link.hidden = true; });
+  }
 });

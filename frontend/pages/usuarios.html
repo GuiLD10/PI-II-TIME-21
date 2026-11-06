@@ -1,0 +1,119 @@
+<!--
+  usuarios.html — Usuários (só Administrador)
+  O Administrador cadastra usuários e define o perfil de cada um:
+  Administrador, Líder de Projeto ou Membro da Equipe.
+  Os dados vêm da API (GET /usuarios) por usuarios.js.
+  Autor: Bruno Arias Alves Cruz
+-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usuários — DemandTrack</title>
+  <meta name="description" content="Cadastro de usuários e perfis">
+
+  <!-- Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/administracao.css">
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="app-sidebar">
+      <div class="logo"><span class="dot"></span>DemandTrack</div>
+      <a href="dashboard.html" class="nav-item"><span class="ic"></span>Dashboard</a>
+      <a href="demandas.html" class="nav-item"><span class="ic"></span>Demandas</a>
+      <a href="projetos.html" class="nav-item"><span class="ic"></span>Projetos</a>
+      <a href="usuarios.html" class="nav-item active" data-somente-admin><span class="ic"></span>Usuários</a>
+    </aside>
+
+    <main class="app-main">
+
+      <!-- Topbar (o sessao.js preenche o nome e o perfil) -->
+      <div class="app-topbar">
+        <span></span>
+        <div class="user"></div>
+      </div>
+
+      <div class="app-body">
+
+        <div class="page-header">
+          <div>
+            <h1>Usuários</h1>
+            <p class="subtitle">Cadastre pessoas e defina o perfil de cada uma.</p>
+          </div>
+        </div>
+
+        <p class="mensagem" id="mensagem" role="status" aria-live="polite"></p>
+
+        <!-- Todo o conteúdo fica escondido até o usuarios.js confirmar que é o Administrador -->
+        <div id="conteudo" hidden>
+
+          <!-- Cadastro de usuário -->
+          <section class="panel">
+            <div class="panel-header"><h2>Novo usuário</h2></div>
+            <form class="panel-body form-grid" id="form-usuario" novalidate>
+              <div class="field">
+                <label for="nome">Nome *</label>
+                <input type="text" id="nome" maxlength="100">
+              </div>
+              <div class="field">
+                <label for="email">E-mail *</label>
+                <input type="email" id="email" maxlength="150">
+              </div>
+              <div class="field">
+                <label for="senha">Senha * <span class="hint">(mínimo de 6 caracteres)</span></label>
+                <input type="password" id="senha">
+              </div>
+              <div class="field">
+                <label for="perfil">Perfil *</label>
+                <select id="perfil">
+                  <option value="Membro da Equipe">Membro da Equipe</option>
+                  <option value="Líder de Projeto">Líder de Projeto</option>
+                  <option value="Administrador">Administrador</option>
+                </select>
+              </div>
+              <p class="mensagem erro full" id="erro-form" role="alert"></p>
+              <div class="field full panel-actions">
+                <button type="submit" class="btn btn-primary">Cadastrar usuário</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Lista de usuários com o perfil editável -->
+          <div class="table-wrap">
+            <table class="usuarios-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nome</th>
+                  <th>E-mail</th>
+                  <th>Perfil</th>
+                  <th>Projetos</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-usuarios">
+                <tr><td colspan="5" class="state-msg">Carregando…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/sessao.js"></script>
+  <script src="../js/pages/usuarios.js"></script>
+</body>
+</html>
