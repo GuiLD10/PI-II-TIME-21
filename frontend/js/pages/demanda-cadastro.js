@@ -73,8 +73,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     projeto.replaceChildren(new Option('Selecione o projeto', ''),
       ...projetos.dados.map((item) => new Option(item.nome, item.id)));
     projeto.options[0].disabled = true;
-    responsavel.replaceChildren(new Option('Não atribuído', ''),
-      ...usuarios.dados.map((item) => new Option(item.nome + ' — ' + item.perfil, item.id)));
+
+    // Responsável: só quem pode ver o projeto escolhido (a equipe dele, ou um Administrador).
+    // A mesma regra é conferida no servidor. Mantém a escolha atual se ela ainda for válida.
+    function preencherResponsaveis(projetoId) {
+      const escolhido = responsavel.value;
+      const daEquipe = usuarios.dados.filter((item) =>
+        item.perfil === 'Administrador' || item.projetoIds.includes(projetoId));
+      responsavel.replaceChildren(new Option('Não atribuído', ''),
+        ...daEquipe.map((item) => new Option(item.nome + ' — ' + item.perfil, item.id)));
+      responsavel.value = daEquipe.some((item) => item.id === escolhido) ? escolhido : '';
+    }
+    preencherResponsaveis('');
+    projeto.addEventListener('change', () => preencherResponsaveis(projeto.value));
 
     if (idEdicao) {
       const { dados: demanda, permissoes } = await requisitar('/demandas/' + encodeURIComponent(idEdicao));
@@ -89,6 +100,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       prioridade.value = rotulos.prioridade[demanda.prioridade];
       projeto.value = demanda.projetoId;
       projeto.disabled = true; // o projeto não muda depois de criado
+      preencherResponsaveis(demanda.projetoId);
       responsavel.value = demanda.responsavelId || '';
       prazo.value = prazoOriginal = demanda.prazo || '';
 
