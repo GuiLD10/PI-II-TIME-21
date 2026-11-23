@@ -181,6 +181,31 @@ test('POST /demandas retorna 400 e não cria nada para dados inválidos', async 
   assert.equal(await totalDeDemandas(), antes);
 });
 
+// USR-005 (teste@gmail.com) só está na equipe do DemandTrack Web: não pode ser responsável no DemandTrack API,
+// senão ficaria com uma demanda que não consegue ver nem mover (item 2.1.3).
+test('O responsável precisa ser da equipe do projeto da demanda (cadastro e edição)', async () => {
+  const mensagem = 'O responsável precisa fazer parte da equipe do projeto da demanda.';
+  const antes = await totalDeDemandas();
+  const foraDoProjeto = await cadastrar({ ...demandaValida, projeto: 'demandtrack-api', responsavel: 'USR-005' });
+  assert.equal(foraDoProjeto.status, 400);
+  assert.deepEqual(foraDoProjeto.corpo, { erro: mensagem });
+  assert.equal(await totalDeDemandas(), antes);
+
+  const naEquipe = await cadastrar({ ...demandaValida, projeto: 'demandtrack-web', responsavel: 'USR-005' });
+  assert.equal(naEquipe.status, 201);
+  assert.equal(naEquipe.corpo.dados.responsavelId, 'USR-005');
+
+  // Na edição a regra é a mesma.
+  const criada = await cadastrar({ ...demandaValida, projeto: 'demandtrack-api' });
+  const edicao = await fetch(endereco + '/demandas/' + criada.corpo.dados.id, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...demandaValida, responsavel: 'USR-005' }),
+  });
+  assert.equal(edicao.status, 400);
+  assert.deepEqual(await edicao.json(), { erro: mensagem });
+});
+
 test('POST /demandas sem corpo retorna 400', async () => {
   const resposta = await fetch(endereco + '/demandas', { method: 'POST' });
   assert.equal(resposta.status, 400);

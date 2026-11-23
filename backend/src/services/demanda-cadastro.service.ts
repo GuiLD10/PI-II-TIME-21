@@ -12,7 +12,7 @@ import { Demanda, PrioridadeDemanda, TipoDemanda } from '../types/demanda';
 import { ErroHttp } from '../utils/erro-http';
 import { normalizar, obterDemanda } from './demanda.service';
 import { impedirFeriado } from './feriado.service';
-import { podeGerenciar } from '../utils/permissoes';
+import { podeGerenciar, podeVerProjeto } from '../utils/permissoes';
 
 // As chaves não têm acento nem maiúsculas: "Documentação" e "documentacao" chegam ao mesmo valor.
 const tiposAceitos: Record<string, TipoDemanda> = {
@@ -89,6 +89,7 @@ function validarCampos(corpo: unknown, usuarios: Usuario[]) {
   }
 
   // O responsável é opcional; quando informado, precisa ser um usuário existente (por id ou nome).
+  // Se ele é da equipe do projeto é conferido depois, em exigirResponsavelDaEquipe.
   const responsavelInformado = textoOpcional(dados.responsavel, 'responsavel');
   let responsavel: Usuario | null = null;
   if (responsavelInformado !== null) {
@@ -114,6 +115,15 @@ function validarCampos(corpo: unknown, usuarios: Usuario[]) {
   };
 }
 
+// O responsável precisa conseguir ver o projeto da demanda; senão ficaria com uma demanda
+// que não pode abrir nem mover (item 2.1.3). Líder e Membro precisam estar na equipe do projeto;
+// o Administrador vê todos os projetos, então pode ser responsável em qualquer um.
+function exigirResponsavelDaEquipe(responsavel: Usuario | null, projetoId: string): void {
+  if (responsavel && !podeVerProjeto(responsavel, projetoId)) {
+    throw new ErroHttp(400, 'O responsável precisa fazer parte da equipe do projeto da demanda.');
+  }
+}
+
 // POST /demandas — quem cria é o usuário logado.
 export async function criarDemanda(corpo: unknown, usuario: Usuario): Promise<Demanda> {
   const usuarios = await listarUsuarios();
@@ -135,6 +145,7 @@ export async function criarDemanda(corpo: unknown, usuario: Usuario): Promise<De
   if (!podeGerenciar(usuario, projeto.id)) {
     throw new ErroHttp(403, 'Seu perfil não pode cadastrar demandas neste projeto.');
   }
+  exigirResponsavelDaEquipe(campos.responsavel, projeto.id);
 
   // O prazo não pode cair em feriado nacional (consulta a API externa).
   if (campos.prazo !== null) await impedirFeriado(campos.prazo);
@@ -167,6 +178,7 @@ export async function editarDemanda(id: string, corpo: unknown, usuario: Usuario
 
   const usuarios = await listarUsuarios();
   const campos = validarCampos(corpo, usuarios);
+  exigirResponsavelDaEquipe(campos.responsavel, atual.projetoId);
 
   // Só consulta a API de feriados se o prazo mudou.
   if (campos.prazo !== null && campos.prazo !== atual.prazo) await impedirFeriado(campos.prazo);
