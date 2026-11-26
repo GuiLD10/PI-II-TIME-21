@@ -1,3 +1,5 @@
+<!-- Autor: Guilherme Lange Dallora — README do projeto (descrição, equipe e como rodar). -->
+
 # Sistema de Acompanhamento de Demandas de Desenvolvimento
 
 ## Projeto Integrador II
@@ -32,6 +34,11 @@ Profa. Dra. Renata Arantes
 O projeto consiste no desenvolvimento de um Sistema de Acompanhamento de Demandas de Desenvolvimento, destinado à organização e acompanhamento de tarefas, defeitos (bugs), melhorias e atividades de documentação relacionadas a projetos de software.
 
 ## Como rodar o sistema (passo a passo)
+
+No Windows, para iniciar no dia a dia, dê dois cliques em `iniciar-demandtrack.cmd`
+na pasta do projeto. O arquivo abre o Docker Desktop se necessario, inicia o MySQL
+e o servidor e abre a pagina de login. Ele usa a porta configurada em
+`backend/.env`. Deixe a janela "DemandTrack - Servidor" aberta enquanto usar o sistema.
 
 ### 1. Instale os programas (só na primeira vez)
 
@@ -124,7 +131,6 @@ recrie o banco de novo antes de apresentar.
 - HTML5
 - CSS3
 - JavaScript
-- Bootstrap
 - Node.js
 - TypeScript
 - Express
