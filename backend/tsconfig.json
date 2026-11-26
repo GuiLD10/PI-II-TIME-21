@@ -1,3 +1,4 @@
+// Autor: Guilherme Lange Dallora — configuração do compilador TypeScript.
 {
   "compilerOptions": {
     "target": "ES2022",

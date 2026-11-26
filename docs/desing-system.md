@@ -1,3 +1,5 @@
+<!-- Autor: Guilherme Lange Dallora — guia de estilo visual do sistema. -->
+
 ## Guia de Estilo
 
 Referência única de tipografia, cores, componentes e layout do sistema. Todo membro da equipe deve seguir estes padrões para manter a interface consistente entre as telas desenvolvidas por pessoas diferentes.
